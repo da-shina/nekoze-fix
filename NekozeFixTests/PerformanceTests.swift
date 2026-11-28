@@ -34,12 +34,12 @@ final class PerformanceTests: XCTestCase {
 
     /// プリセット選択: VGA 対応時は VGA を優先する（ADR 0020）
     func testPreferredPreset_prefersVGAWhenSupported() {
-        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: true), .vga640x480)
+        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: false), .vga640x480)
     }
 
     /// プリセット選択: 非対応時は従来の .high に退行する
     func testPreferredPreset_fallsBackToHighWhenUnsupported() {
-        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: false), .high)
+        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: false, canSetHD: false), .high)
     }
 
     /// 非同期処理チェーン: camera -> vision -> analyzer を検証
