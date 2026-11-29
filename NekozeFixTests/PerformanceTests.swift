@@ -32,14 +32,44 @@ final class PerformanceTests: XCTestCase {
         XCTAssertNotNil(poseDetector)
     }
 
-    /// プリセット選択: VGA 対応時は VGA を優先する（ADR 0020）
+    /// プリセット選択: 非 iPad で VGA 対応時は VGA を優先する（ADR 0020）
     func testPreferredPreset_prefersVGAWhenSupported() {
-        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: false), .vga640x480)
+        XCTAssertEqual(
+            CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: false, isPad: false),
+            .vga640x480
+        )
+    }
+
+    /// プリセット選択: 非 iPad で VGA・HD 両対応時も VGA を優先する
+    func testPreferredPreset_prefersVGAOverHDOnNonPad() {
+        XCTAssertEqual(
+            CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: true, isPad: false),
+            .vga640x480
+        )
+    }
+
+    /// プリセット選択: iPad かつ HD 対応時は 720p を優先する（ADR 0020 の iPad 例外）
+    func testPreferredPreset_prefersHDOnPad() {
+        XCTAssertEqual(
+            CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: true, isPad: true),
+            .hd1280x720
+        )
+    }
+
+    /// プリセット選択: iPad で HD 非対応・VGA 対応時は VGA に退行する
+    func testPreferredPreset_padFallsBackToVGAWhenHDUnsupported() {
+        XCTAssertEqual(
+            CameraSessionManager.preferredPreset(canSetVGA: true, canSetHD: false, isPad: true),
+            .vga640x480
+        )
     }
 
     /// プリセット選択: 非対応時は従来の .high に退行する
     func testPreferredPreset_fallsBackToHighWhenUnsupported() {
-        XCTAssertEqual(CameraSessionManager.preferredPreset(canSetVGA: false, canSetHD: false), .high)
+        XCTAssertEqual(
+            CameraSessionManager.preferredPreset(canSetVGA: false, canSetHD: false, isPad: false),
+            .high
+        )
     }
 
     /// 非同期処理チェーン: camera -> vision -> analyzer を検証

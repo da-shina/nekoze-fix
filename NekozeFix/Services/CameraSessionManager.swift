@@ -163,8 +163,13 @@ final class CameraSessionManager: NSObject, ObservableObject, @unchecked Sendabl
     /// VGA 対応時は VGA、非対応時は従来の .high に退行する。
     /// iPad（landscape 使用想定）では VGA 640x480 が解像度不足で
     /// キーポイント認識が不安定になるため、720p を採用する。
-    static func preferredPreset(canSetVGA: Bool, canSetHD: Bool) -> AVCaptureSession.Preset {
-        if UIDevice.current.userInterfaceIdiom == .pad {
+    /// 端末種別は `isPad` で注入可能にし、実行環境に依存せず検証できるようにする。
+    static func preferredPreset(
+        canSetVGA: Bool,
+        canSetHD: Bool,
+        isPad: Bool = UIDevice.current.userInterfaceIdiom == .pad
+    ) -> AVCaptureSession.Preset {
+        if isPad {
             if canSetHD {
                 return .hd1280x720
             }
