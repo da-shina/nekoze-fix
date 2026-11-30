@@ -1,6 +1,6 @@
 # Architecture Diagram
 
-_Last updated: 2026-10-17_
+_Last updated: 2026-11-09_
 
 `structure.md` のアーキテクチャとディレクトリ層を図解した補助ドキュメント。依存方向・層の責務・ディレクトリ構成の唯一の正は `structure.md` であり、本書はその可視化のみを担う。
 
@@ -156,3 +156,30 @@ flowchart TD
     q5 -->|"Yes"| session["Session/<br/>小さな純粋方針は値型に切り出す"]
     q5 -->|"No"| ui["UI/"]
 ```
+
+## 5. 判定データフロー（監視中）
+
+`structure.md` の層責務を、監視中の実データの流れとして表したもの。**矢印はデータの流れであり、依存方向（`structure.md` の「依存元 → 依存先」）ではない。**
+
+```mermaid
+flowchart TD
+    Cam["カメラ映像<br/>CameraSessionManager"] --> FT["FrameThrottle<br/>推論間引き"]
+    FT --> V["PoseDetector / Vision<br/>耳・肩キーポイント<br/>（顔フォールバックあり）"]
+    V --> HG["LockedMainHopGate<br/>Main受け渡し前段の集約"]
+    HG --> S["Session / PostureSessionManager<br/>信頼度フィルタ・欠測ホールド<br/>人物不在デバウンス・表示状態"]
+    S -->|"PoseFrame + 基準角・閾値・距離指標"| A["PostureAnalyzer<br/>角度と距離で判定"]
+    M["CoreMotion"] --> MS["MotionService<br/>重力の取得・保持"]
+    MS -->|"latestGravityInKeypointSpace（値）"| S
+    S -->|"gravityInKeypointSpace（値）"| A
+    A -->|"AngleSample + PostureVerdict + 基準ベクトル"| S
+    S -->|"displayedPosture == .slouch"| T["TimedConditionGate<br/>5秒間継続"]
+    T -.->|"fired: Bool"| S
+    S -->|"startRepeating / stop"| N["AlertPlayer<br/>通知音（ループ再生）"]
+```
+
+**読み方の注意**:
+
+- `CoreMotion → MotionService → Session → PostureAnalyzer` は値の受け渡しであり、Domain は Services/CoreMotion を参照しない。`PostureAnalyzer` は重力を `gravityInKeypointSpace: SIMD2<Double>?` として受け取るだけ。
+- `TimedConditionGate` は `Bool` を返す純粋型。音声再生は Gate ではなく Session が `AlertPlayer` に指示する。
+- 監視中のみのフロー。人物なし・顔のみ検出は Analyzer を通らず Session が直接状態更新し、校正中は結果が `CalibrationLogic` に流れる。
+- 実装参照: `PostureSessionManager.captureOutput` / `processDetection` / `updateState`、`PostureAnalyzer.analyze`、`MotionService.latestGravityInKeypointSpace`、`TimedConditionGate.tick`、`AlertPlayer.startRepeating`。

@@ -161,8 +161,21 @@ final class CameraSessionManager: NSObject, ObservableObject, @unchecked Sendabl
 
     /// 優先プリセットの純粋選択（テスト容易性のための抽出）。
     /// VGA 対応時は VGA、非対応時は従来の .high に退行する。
-    static func preferredPreset(canSetVGA: Bool) -> AVCaptureSession.Preset {
-        canSetVGA ? .vga640x480 : .high
+    /// iPad（landscape 使用想定）では VGA 640x480 が解像度不足で
+    /// キーポイント認識が不安定になるため、720p を採用する。
+    /// 端末種別は `isPad` で注入可能にし、実行環境に依存せず検証できるようにする。
+    static func preferredPreset(
+        canSetVGA: Bool,
+        canSetHD: Bool,
+        isPad: Bool = UIDevice.current.userInterfaceIdiom == .pad
+    ) -> AVCaptureSession.Preset {
+        if isPad {
+            if canSetHD {
+                return .hd1280x720
+            }
+            return canSetVGA ? .vga640x480 : .high
+        }
+        return canSetVGA ? .vga640x480 : .high
     }
 
     // MARK: - プライベートメソッド
@@ -219,7 +232,8 @@ final class CameraSessionManager: NSObject, ObservableObject, @unchecked Sendabl
             // 異なる結果になり .high に誤退行する）。
             // 720p (16:9) はセンサー上下を切り落とし、横向きで肩が画角外になる（ADR 0020）。
             captureSession.sessionPreset = Self.preferredPreset(
-                canSetVGA: captureSession.canSetSessionPreset(.vga640x480)
+                canSetVGA: captureSession.canSetSessionPreset(.vga640x480),
+                canSetHD: captureSession.canSetSessionPreset(.hd1280x720)
             )
 
             // data-output 接続へ直近有効角を再適用する（カメラ切替時の継続）。
