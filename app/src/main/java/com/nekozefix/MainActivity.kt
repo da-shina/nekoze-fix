@@ -34,11 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.nekozefix.camera.CameraPermissionManager
+import com.nekozefix.camera.CameraPreview
 import com.nekozefix.calibration.CalibrationLogic
 import com.nekozefix.calibration.CalibrationView
 import com.nekozefix.calibration.InMemoryBaselineProvider
-import com.nekozefix.camera.CameraPermissionManager
-import com.nekozefix.camera.CameraPreview
 import com.nekozefix.monitoring.AlertPlayer
 import com.nekozefix.monitoring.AndroidAlertMediaPlayer
 import com.nekozefix.monitoring.MonitorView
@@ -49,6 +49,7 @@ import com.nekozefix.types.CameraAuthorization
 import com.nekozefix.types.SessionPhase
 import com.nekozefix.ui.PermissionContent
 import com.nekozefix.ui.PermissionView
+import com.nekozefix.ui.PostureOverlayView
 import com.nekozefix.ui.RootView
 import com.nekozefix.ui.SplashView
 import com.nekozefix.ui.ViewId
@@ -286,7 +287,12 @@ private fun CalibrationScreen(
     key(refreshKey) {
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
     Spacer(modifier = Modifier.height(8.dp))
-    CameraPreview(modifier = Modifier.fillMaxWidth().height(300.dp))
+    CameraPreview(
+        modifier = Modifier.fillMaxWidth().height(300.dp),
+    )
+    PostureOverlayView(
+        modifier = Modifier.fillMaxWidth().height(300.dp),
+    )
     Spacer(modifier = Modifier.height(8.dp))
     Text(
         text = view.progress?.let { progress ->
