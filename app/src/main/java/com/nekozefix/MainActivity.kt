@@ -194,7 +194,8 @@ private fun NekozeFixApp() {
             frameThrottle = frameThrottle,
             dimPowerPolicy = dimPowerPolicy,
             analyzer = PostureAnalyzer(),
-            onUpdate = {},
+            // 画面更新は間引き後のサンプル処理時にのみ通知する（フレーム毎ではない）
+            onUpdate = { tickState.intValue++ },
         )
     }
 
@@ -323,19 +324,22 @@ private fun CalibrationScreen(
     onAction: () -> Unit,
     poseFrameRouter: PoseFrameRouter,
 ) {
-    key(refreshKey) {
+    // CameraPreview は key の外に置く。key 内にあると refreshKey の変化
+    // （フレーム毎の再読込）で PreviewView が破棄・再生成され、カメラ映像が明滅する。
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
     Spacer(modifier = Modifier.height(8.dp))
     CameraPreview(
         modifier = Modifier.fillMaxWidth().height(300.dp),
         onPoseFrame = { frame ->
+            // フレーム毎に tick を進めない（画面更新は PoseFrameRouter.onUpdate
+            // 経由の間引き済み通知で行う）
             poseFrameRouter.onPoseFrame(frame)
-            onAction()
         },
     )
     PostureOverlayView(
         modifier = Modifier.fillMaxWidth().height(300.dp),
     )
+    key(refreshKey) {
     Spacer(modifier = Modifier.height(8.dp))
     Text(
         text = view.progress?.let { progress ->
