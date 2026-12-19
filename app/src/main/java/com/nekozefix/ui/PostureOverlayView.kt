@@ -19,6 +19,7 @@ import com.nekozefix.types.SkeletonGuide
 @Composable
 fun PostureOverlayView(
     skeletonGuide: SkeletonGuide = SkeletonGuide(),
+    mode: OverlayMode = OverlayMode.CURRENT,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -28,85 +29,135 @@ fun PostureOverlayView(
         modifier = modifier.fillMaxSize(),
     ) {
         val size = size
-        val viewAspect = size.width / size.height
-        val bufferAspect = 4.0f / 3.0f
+        val isReference = mode == OverlayMode.REFERENCE
 
-        // AspectFit 補正を計算（normalizePoint と同じロジック）
-        val scaleX: Float
-        val scaleY: Float
-        val offsetX: Float
-        val offsetY: Float
+        fun keypointColor(base: Color): Color =
+            if (isReference) base.copy(alpha = 0.5f) else base
 
-        if (viewAspect > bufferAspect) {
-            scaleY = size.height / 100.0f
-            scaleX = scaleY * bufferAspect / viewAspect
-            offsetX = (size.width - (100.0f * scaleX * viewAspect / bufferAspect)) / 2.0f
-            offsetY = 0.0f
-        } else {
-            scaleX = size.width / 100.0f
-            scaleY = scaleX * viewAspect / bufferAspect
-            offsetX = 0.0f
-            offsetY = (size.height - (100.0f * scaleY / viewAspect * bufferAspect)) / 2.0f
-        }
+        fun normalizePoint(x: Float, y: Float): Pair<Float, Float> =
+            PostureOverlayGeometry.normalizePoint(
+                x = x, y = y,
+                imageAR = skeletonGuide.imageAspectRatio,
+                viewAR = size.width / size.height,
+                sizeW = size.width, sizeH = size.height,
+            )
 
-        fun toPx(x: Float, y: Float): Offset {
-            return Offset(
-                x * scaleX + offsetX,
-                y * scaleY + offsetY,
+        fun drawGuideLine(p1x: Float, p1y: Float, p2x: Float, p2y: Float, color: Color, strokeWidth: Float = 3f) {
+            val p1 = normalizePoint(p1x, p1y)
+            val p2 = normalizePoint(p2x, p2y)
+            drawLine(
+                color = color,
+                strokeWidth = strokeWidth,
+                start = Offset(p1.first, p1.second),
+                end = Offset(p2.first, p2.second),
+                cap = StrokeCap.Round,
             )
         }
 
         fun drawKeypoint(point: FloatArray?, color: Color) {
             point?.let { p ->
-                val offset = toPx(p[0], p[1])
+                val (px, py) = normalizePoint(p[0], p[1])
                 drawCircle(
                     color = color,
                     radius = 8.dp.toPx(),
-                    center = offset,
+                    center = Offset(px, py),
                 )
             }
         }
 
-        fun drawGuideLine(p1x: Float, p1y: Float, p2x: Float, p2y: Float, color: Color, strokeWidth: Float = 3f) {
-            drawLine(
-                color = color,
-                strokeWidth = strokeWidth,
-                start = toPx(p1x, p1y),
-                end = toPx(p2x, p2y),
-                cap = StrokeCap.Round,
+        fun drawReferenceLine(x1: Float, y1: Float, x2: Float, y2: Float) {
+            val color = if (isReference) Color.Gray else Color.Green
+            drawGuideLine(x1, y1, x2, y2, color, strokeWidth = 4f)
+        }
+
+        fun drawDistanceGuide(shoulderX: Float, shoulderY: Float, earX: Float, earY: Float, distance: Float) {
+            val dotColor = if (isReference) Color.Gray else Color.Cyan
+            val (px, py) = normalizePoint(earX, earY)
+            drawCircle(
+                color = dotColor,
+                radius = 6.dp.toPx(),
+                center = Offset(px, py),
             )
         }
 
         // 基準線（肩ライン）: [x1, y1, x2, y2]
-        skeletonGuide.referenceLine?.let { line ->
-            if (line.size >= 4) {
-                drawGuideLine(line[0], line[1], line[2], line[3], Color.Gray)
+        if (mode == OverlayMode.REFERENCE || mode == OverlayMode.CURRENT) {
+            skeletonGuide.referenceLine?.let { line ->
+                if (line.size >= 4) {
+                    drawReferenceLine(line[0], line[1], line[2], line[3])
+                }
             }
         }
 
         // 耳・肩ドット
-        drawKeypoint(skeletonGuide.leftEar, Color.Red)
-        drawKeypoint(skeletonGuide.rightEar, Color.Red)
-        drawKeypoint(skeletonGuide.leftShoulder, Color.Green)
-        drawKeypoint(skeletonGuide.rightShoulder, Color.Green)
+        drawKeypoint(skeletonGuide.leftEar, keypointColor(Color.Red))
+        drawKeypoint(skeletonGuide.rightEar, keypointColor(Color.Red))
+        drawKeypoint(skeletonGuide.leftShoulder, keypointColor(Color.Green))
+        drawKeypoint(skeletonGuide.rightShoulder, keypointColor(Color.Green))
 
         // 近側ライン（耳-肩）: [x1, y1, x2, y2]
-        skeletonGuide.nearSideLine?.let { line ->
-            if (line.size >= 4) {
-                drawGuideLine(line[0], line[1], line[2], line[3], Color.Blue)
+        if (mode == OverlayMode.CURRENT) {
+            skeletonGuide.nearSideLine?.let { line ->
+                if (line.size >= 4) {
+                    drawGuideLine(line[0], line[1], line[2], line[3], Color.Blue)
+                }
+            }
+
+            // 距離ガイド：耳-肩距離の上限ドット
+            val dist = skeletonGuide.earShoulderDistance
+            if (dist != null && dist > 0) {
+                val nearEar = skeletonGuide.leftEar ?: skeletonGuide.rightEar
+                val nearShoulder = skeletonGuide.leftShoulder ?: skeletonGuide.rightShoulder
+                if (nearEar != null && nearShoulder != null) {
+                    drawDistanceGuide(nearShoulder[0], nearShoulder[1], nearEar[0], nearEar[1], dist)
+                }
             }
         }
     }
 }
 
-/// SkeletonGuide は Types 層 (types/SkeletonGuide.kt) に移設済み。
-
-/** 表示モード。 */
+/// 表示モード。
 enum class OverlayMode {
     REFERENCE, CURRENT
 }
 
-/** 現在の姿勢評決。 */
+/// 現在の姿勢評決。
 enum class OverlayPosture {
     GOOD, SLOUCH, NOT_DETECTED
+}
+
+/// オーバーレイ描画の純粋幾何計算（SPEC-mod-ui-10）。
+/// Vision 正規化座標を AspectFit 補正で画面ピクセルに変換し、オーバーレイ幾何を単一化する。
+object PostureOverlayGeometry {
+
+    /** 画像アスペクト比とビューアスペクト比から AspectFit 補正係数を返す。 */
+    fun aspectFitScales(imageAR: Float, viewAR: Float): Pair<Float, Float> =
+        if (viewAR > imageAR) {
+            imageAR / viewAR to 1.0f
+        } else if (viewAR < imageAR) {
+            1.0f to viewAR / imageAR
+        } else {
+            1.0f to 1.0f
+        }
+
+    /**
+     * Vision 正規化座標 (0-100, y 上向き) を AspectFit 補正で画面ピクセルに変換する。
+     * 戻り値は (pixelX, pixelY)。
+     */
+    fun normalizePoint(
+        x: Float,
+        y: Float,
+        imageAR: Float,
+        viewAR: Float,
+        sizeW: Float,
+        sizeH: Float,
+    ): Pair<Float, Float> {
+        val (sx, sy) = aspectFitScales(imageAR, viewAR)
+        // 0-100 スケール → 0-1 スケールに変換。Vision は y 上向きなので画面座標系（y 下向き）に反転
+        val visionX = x / 100.0f
+        val visionY = (100.0f - y) / 100.0f
+        val normX = visionX * sx + (1.0f - sx) / 2.0f
+        val normY = visionY * sy + (1.0f - sy) / 2.0f
+        return Pair(normX * sizeW, normY * sizeH)
+    }
 }
