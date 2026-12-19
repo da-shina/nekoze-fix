@@ -18,7 +18,7 @@ Nice-to-have features (DimPowerPolicy dimming mode, SettingsStore settings persi
 - C. Both A and B
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: C. Both A and B
 
 ## Q2. Who is the customer (internal/external)? What pain are they experiencing?
 
@@ -29,7 +29,7 @@ Who will use the dimming mode and/or settings persistence, and what problem do t
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: A. End users of the NekozeFix Android app
 
 ## Q3. What does success look like? What metrics matter?
 
@@ -40,7 +40,7 @@ What measurable outcome would make this feature complete? For example: screen di
 - C. Both A and B
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: B. Settings (angle/distance thresholds) persist across app restarts
 
 ## Q4. What is the trigger for this initiative (market pressure, tech debt, regulation, opportunity)?
 
@@ -51,7 +51,7 @@ Why add these nice-to-have features now rather than later?
 - C. Not identified
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: A. User request
 
 ## Q5. Who are the key stakeholders and what does each care about?
 
@@ -62,7 +62,7 @@ List the people or roles who care about this feature and what matters to each.
 - C. End user: battery life, convenience
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: B. Developer: implementation effort, domain purity
 
 ## Q6. Who decides scope or priority, and who influences those decisions?
 
@@ -71,7 +71,7 @@ List the people or roles who care about this feature and what matters to each.
 - C. Not identified
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: A. Product owner decides; developers influence effort estimates
 
 ## Q7. Are there communication requirements or a reporting cadence?
 
@@ -79,7 +79,7 @@ List the people or roles who care about this feature and what matters to each.
 - B. Status updates on implementation progress
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: A. None
 
 ## Q8. What this first version leaves out.
 
@@ -90,7 +90,7 @@ The workflow-selected scope is `feature` (nice-to-have implementation of DimPowe
 - C. Only SettingsStore (skip DimPowerPolicy)
 - X. Other (please specify)
 
-[Answer]: 
+[Answer]: A. Nothing — implement both DimPowerPolicy and SettingsStore
 
 ## Assumptions & Open Questions
 
