@@ -5,6 +5,7 @@ import com.nekozefix.calibration.CalibrationView
 import com.nekozefix.calibration.TimedConditionGate
 import com.nekozefix.domain.PostureAnalyzer
 import com.nekozefix.monitoring.MonitorView
+import com.nekozefix.services.DimPowerPolicy
 import com.nekozefix.session.PostureEvent
 import com.nekozefix.types.DisplayedPosture
 import com.nekozefix.types.PoseFrame
@@ -23,6 +24,8 @@ class PoseFrameRouter(
     private val calibrationView: CalibrationView,
     private val monitorView: MonitorView,
     private val baselineProvider: BaselineProvider,
+    private val frameThrottle: FrameThrottle,
+    private val dimPowerPolicy: DimPowerPolicy,
     private val analyzer: PostureAnalyzer = PostureAnalyzer(),
     private val onUpdate: () -> Unit = {},
 ) {
@@ -30,6 +33,9 @@ class PoseFrameRouter(
     private val slouchGate = TimedConditionGate(SLOUCH_CONFIRMATION_MS)
 
     fun onPoseFrame(frame: PoseFrame) {
+        // FrameThrottle による推論間引き
+        if (!frameThrottle.shouldInfer(frame.timestamp)) return
+
         if (calibrationView.isCalibrating) {
             val angle = nearSideEarShoulderAngleDegrees(frame) ?: return
             calibrationView.onSample(angle, frame.timestamp)

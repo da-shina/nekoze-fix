@@ -4,9 +4,11 @@ import com.nekozefix.calibration.BaselineProvider
 import com.nekozefix.calibration.CalibrationBaseline
 import com.nekozefix.calibration.CalibrationLogic
 import com.nekozefix.calibration.CalibrationView
+import com.nekozefix.camera.FrameThrottle
 import com.nekozefix.monitoring.AlertPlayer
 import com.nekozefix.monitoring.FakeAlertMediaPlayer
 import com.nekozefix.monitoring.MonitorView
+import com.nekozefix.services.DimPowerPolicy
 import com.nekozefix.session.CalibrationListener
 import com.nekozefix.session.CalibrationResult
 import com.nekozefix.session.PostureSessionManager
@@ -73,7 +75,13 @@ class PoseFrameRouterTest {
             AlertPlayer(FakeAlertMediaPlayer(), 1),
             StubBaselineProvider(baseline),
         )
-        return calibrationView to PoseFrameRouter(calibrationView, monitorView, StubBaselineProvider(baseline))
+        return calibrationView to PoseFrameRouter(
+            calibrationView,
+            monitorView,
+            StubBaselineProvider(baseline),
+            FrameThrottle(),
+            DimPowerPolicy(),
+        )
     }
 
     @Test
@@ -121,6 +129,8 @@ class PoseFrameRouterTest {
             CalibrationView(session, CalibrationLogic(requiredDurationMs = 5_000), recordingListener) { 0L },
             monitorView,
             StubBaselineProvider(baseline),
+            FrameThrottle(),
+            DimPowerPolicy(),
         )
         monitorView.startMonitoring()
 
@@ -161,6 +171,8 @@ class PoseFrameRouterTest {
             CalibrationView(session, CalibrationLogic(requiredDurationMs = 5_000), recordingListener) { 0L },
             monitorView,
             StubBaselineProvider(null),
+            FrameThrottle(),
+            DimPowerPolicy(),
         )
         monitorView.startMonitoring()
 

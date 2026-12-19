@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import android.content.Context
 import com.nekozefix.camera.CameraPermissionManager
 import com.nekozefix.camera.CameraPreview
+import com.nekozefix.camera.FrameThrottle
 import com.nekozefix.camera.PoseFrameRouter
 import com.nekozefix.calibration.CalibrationLogic
 import com.nekozefix.calibration.CalibrationView
@@ -44,10 +46,16 @@ import com.nekozefix.domain.PostureAnalyzer
 import com.nekozefix.monitoring.AlertPlayer
 import com.nekozefix.monitoring.AndroidAlertMediaPlayer
 import com.nekozefix.monitoring.MonitorView
+import com.nekozefix.services.DimPowerPolicy
+import com.nekozefix.services.DeviceRotationService
+import com.nekozefix.services.MotionService
 import com.nekozefix.session.CalibrationListener
 import com.nekozefix.session.CalibrationResult
 import com.nekozefix.session.PostureSessionManager
+import com.nekozefix.session.SettingsStore
+import com.nekozefix.session.SharedPreferencesStorage
 import com.nekozefix.types.CameraAuthorization
+import com.nekozefix.types.MotionUpdateFrequency
 import com.nekozefix.types.SessionPhase
 import com.nekozefix.ui.PermissionContent
 import com.nekozefix.ui.PermissionView
@@ -155,6 +163,21 @@ private fun NekozeFixApp() {
         }
     }
 
+    val motionService = remember { MotionService() }
+    val dimPowerPolicy = remember { DimPowerPolicy() }
+    val frameThrottle = remember { FrameThrottle() }
+    val settingsStore = remember {
+        val prefs = context.getSharedPreferences("nekoze_fix_settings", Context.MODE_PRIVATE)
+        SettingsStore(SharedPreferencesStorage(prefs))
+    }
+    val deviceRotationService = remember(context) {
+        DeviceRotationService(context) { rotation ->
+            motionService.applyFrequency(
+                if (Math.abs(rotation.pitch) > 0.5f) MotionUpdateFrequency.HZ_30 else MotionUpdateFrequency.HZ_15
+            )
+        }
+    }
+
     val monitorView = remember(session) {
         MonitorView(
             session,
@@ -163,11 +186,13 @@ private fun NekozeFixApp() {
         )
     }
 
-    val poseFrameRouter = remember(session, calibrationView, monitorView, baselineProvider) {
+    val poseFrameRouter = remember(session, calibrationView, monitorView, baselineProvider, frameThrottle, dimPowerPolicy) {
         PoseFrameRouter(
             calibrationView = calibrationView,
             monitorView = monitorView,
             baselineProvider = baselineProvider,
+            frameThrottle = frameThrottle,
+            dimPowerPolicy = dimPowerPolicy,
             analyzer = PostureAnalyzer(),
             onUpdate = {},
         )
