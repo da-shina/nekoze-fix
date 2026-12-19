@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -329,18 +330,22 @@ private fun CalibrationScreen(
     // （フレーム毎の再読込）で PreviewView が破棄・再生成され、カメラ映像が明滅する。
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
     Spacer(modifier = Modifier.height(8.dp))
-    CameraPreview(
+    Box(
         modifier = Modifier.fillMaxWidth().height(300.dp),
-        onPoseFrame = { frame ->
-            // フレーム毎に tick を進めない（画面更新は PoseFrameRouter.onUpdate
-            // 経由の間引き済み通知で行う）
-            poseFrameRouter.onPoseFrame(frame)
-        },
-    )
-    PostureOverlayView(
-        skeletonGuide = view.skeletonGuide,
-        modifier = Modifier.fillMaxWidth().height(300.dp),
-    )
+    ) {
+        CameraPreview(
+            modifier = Modifier.fillMaxSize(),
+            onPoseFrame = { frame ->
+                // フレーム毎に tick を進めない（画面更新は PoseFrameRouter.onUpdate
+                // 経由の間引き済み通知で行う）
+                poseFrameRouter.onPoseFrame(frame)
+            },
+        )
+        PostureOverlayView(
+            skeletonGuide = view.skeletonGuide,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
     key(refreshKey) {
     Spacer(modifier = Modifier.height(8.dp))
     Text(

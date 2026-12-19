@@ -76,4 +76,43 @@ class MainActivityCalibrationBlinkTest {
             "onPoseFrame はフレーム毎に onAction() を呼んではいけない (refreshTick が進み key が変わって映像が明滅する)。更新は PoseFrameRouter.onUpdate 経由にする",
         )
     }
+
+    @Test
+    fun testCalibrationScreen_PostureOverlayOverlapsCameraPreview_Box重畳() {
+        val cal = calibrationScreenSource(mainActivitySource())
+        // Box( の位置を特定し、波括弧対応で Box ブロックの範囲を求める
+        val boxStart = Regex("""Box\s*\(""").find(cal)
+        assertTrue(
+            boxStart != null,
+            "CameraPreview と PostureOverlayView は Box で囲み、オーバーレイをプレビューの上に重畳する必要がある (iOS の ZStack 相当)",
+        )
+
+        var depth = 0
+        var boxEnd = -1
+        for (i in boxStart!!.range.first until cal.length) {
+            when (cal[i]) {
+                '{' -> depth++
+                '}' -> {
+                    depth--
+                    if (depth == 0) {
+                        boxEnd = i
+                        break
+                    }
+                }
+            }
+        }
+        assertTrue(boxEnd > 0, "Box ブロックの終わりが特定できません")
+
+        val boxContent = cal.substring(boxStart.range.first, boxEnd)
+        val cameraIndex = boxContent.indexOf("CameraPreview(")
+        val overlayIndex = boxContent.indexOf("PostureOverlayView(")
+        assertTrue(
+            cameraIndex >= 0 && overlayIndex >= 0,
+            "Box の中に CameraPreview と PostureOverlayView の両方が含まれている必要がある",
+        )
+        assertTrue(
+            cameraIndex < overlayIndex,
+            "PostureOverlayView は CameraPreview の後に配置され、手前に表示される必要がある",
+        )
+    }
 }
