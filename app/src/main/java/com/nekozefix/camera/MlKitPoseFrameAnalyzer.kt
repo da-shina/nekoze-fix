@@ -46,9 +46,9 @@ class MlKitPoseFrameAnalyzer(
                     val effectiveHeight = (if (swapped) proxy.width else proxy.height).toFloat()
                     Keypoint(
                         id = landmark.landmarkType,
-                        x = (landmark.position.x / effectiveWidth) * 100.0f,
-                        y = (landmark.position.y / effectiveHeight) * 100.0f,
-                        confidence = landmark.inFrameLikelihood,
+                        x = (landmark.position.x / effectiveWidth * 100.0f).coerceIn(0f, 100f),
+                        y = (landmark.position.y / effectiveHeight * 100.0f).coerceIn(0f, 100f),
+                        confidence = landmark.inFrameLikelihood.coerceIn(0.0f, 1.0f),
                     )
                 }
                 onFrame(
