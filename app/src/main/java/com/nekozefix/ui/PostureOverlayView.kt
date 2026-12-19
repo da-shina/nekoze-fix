@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.nekozefix.types.DisplayedPosture
+import com.nekozefix.types.SkeletonGuide
 
 /// 姿勢オーバーレイビュー (SPEC-mod-ui-07)。
 /// カメラプレビューの上に肩・耳・近側ライン・基準線・角度・距離ガイドをドットとラインで描画する。
@@ -98,25 +99,7 @@ fun PostureOverlayView(
     }
 }
 
-/// 骨格ガイドデータ（キャリブレーション時の基準線と現在のキーポイント位置）。
-data class SkeletonGuide(
-    /** 左耳の正規化座標 (0-100)。 */
-    val leftEar: FloatArray? = null,
-    /** 右耳の正規化座標 (0-100)。 */
-    val rightEar: FloatArray? = null,
-    /** 左肩の正規化座標 (0-100)。 */
-    val leftShoulder: FloatArray? = null,
-    /** 右肩の正規化座標 (0-100)。 */
-    val rightShoulder: FloatArray? = null,
-    /** 基準線（キャリブレーション時の肩ライン）。[x1, y1, x2, y2]。 */
-    val referenceLine: FloatArray? = null,
-    /** 近側ライン（耳-肩）。[x1, y1, x2, y2]。 */
-    val nearSideLine: FloatArray? = null,
-    /** 猫背判定角度（度）。 */
-    val slouchAngleDegrees: Float? = null,
-    /** 耳-肩距離。 */
-    val earShoulderDistance: Float? = null,
-)
+/// SkeletonGuide は Types 層 (types/SkeletonGuide.kt) に移設済み。
 
 /** 表示モード。 */
 enum class OverlayMode {

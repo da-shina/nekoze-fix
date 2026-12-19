@@ -56,6 +56,7 @@ import com.nekozefix.session.SettingsStore
 import com.nekozefix.session.SharedPreferencesStorage
 import com.nekozefix.types.CameraAuthorization
 import com.nekozefix.types.MotionUpdateFrequency
+import com.nekozefix.types.SkeletonGuide
 import com.nekozefix.types.SessionPhase
 import com.nekozefix.ui.PermissionContent
 import com.nekozefix.ui.PermissionView
@@ -196,6 +197,10 @@ private fun NekozeFixApp() {
             analyzer = PostureAnalyzer(),
             // 画面更新は間引き後のサンプル処理時にのみ通知する（フレーム毎ではない）
             onUpdate = { tickState.intValue++ },
+            // 校正完了時に基線を InMemoryBaselineProvider へ保存し、監視側の基準ベクトルの元とする。
+            onBaselineCalibrated = { baseline ->
+                baselineProvider.baseline = baseline
+            },
         )
     }
 
@@ -337,6 +342,7 @@ private fun CalibrationScreen(
         },
     )
     PostureOverlayView(
+        skeletonGuide = view.skeletonGuide,
         modifier = Modifier.fillMaxWidth().height(300.dp),
     )
     key(refreshKey) {

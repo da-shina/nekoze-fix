@@ -156,6 +156,36 @@ class CalibrationViewTest {
     }
 
     @Test
+    fun remainingSecondsCountsDownFromRequiredDuration() {
+        val (view, _, _) = newView()
+        // waitingForPerson: 残り時間は全量 (SPEC-mod-ui-08)
+        assertEquals(5.0f, view.remainingSeconds)
+
+        view.start(nowMs = 0L)
+        view.onSample(angleDegrees = 45.0f, nowMs = 2_000)
+        assertEquals(3.0f, view.remainingSeconds)
+
+        view.onSample(angleDegrees = 45.0f, nowMs = 5_000)
+        assertEquals(0.0f, view.remainingSeconds)
+    }
+
+    @Test
+    fun isPausedReflectsPauseStateOnly() {
+        val (view, _, _) = newView()
+
+        assertFalse(view.isPaused)
+
+        view.start(nowMs = 0L)
+        assertFalse(view.isPaused)
+
+        view.pause(nowMs = 1_000)
+        assertTrue(view.isPaused)
+
+        view.resume(nowMs = 2_000)
+        assertFalse(view.isPaused)
+    }
+
+    @Test
     fun testIdsAreStableNonBlankValues() {
         val testIds = listOf(
             CalibrationView.TestId.View,

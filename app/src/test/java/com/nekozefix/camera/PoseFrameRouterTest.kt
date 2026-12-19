@@ -118,6 +118,107 @@ class PoseFrameRouterTest {
         assertNull(calibrationView.progress)
     }
 
+    /** 肩・耳が揃ったフレーム(耳は肩の真上)。 */
+    private fun fullFrame(timestamp: Long) = PoseFrame(
+        timestamp = timestamp,
+        keypoints = listOf(
+            keypoint(11, 40.0f, 50.0f), // 左肩
+            keypoint(12, 60.0f, 50.0f), // 右肩
+            keypoint(7, 40.0f, 40.0f), // 左耳
+            keypoint(8, 60.0f, 40.0f), // 右耳
+        ),
+        presence = DetectionPresence.DETECTED,
+    )
+
+    @Test
+    fun calibrationFeedbackPublishesSkeletonAndPersonDetected() {
+        val (calibrationView, router) = newCalibrationFixture()
+        calibrationView.start(nowMs = 0)
+
+        router.onPoseFrame(fullFrame(100))
+
+        assertTrue(calibrationView.isPersonDetected)
+        assertFalse(calibrationView.isShoulderMissing)
+        assertFalse(calibrationView.isEarMissing)
+        val guide = calibrationView.skeletonGuide
+        assertEquals(40.0f, guide.leftShoulder?.get(0))
+        assertEquals(40.0f, guide.leftEar?.get(1))
+        // 近側ラインは左肩-左耳 (左肩 x が小さい側)
+        assertEquals(40.0f, guide.nearSideLine?.get(0))
+        assertEquals(40.0f, guide.nearSideLine?.get(2))
+        assertEquals("", calibrationView.progressMessage)
+    }
+
+    @Test
+    fun calibrationFeedbackReportsPersonMissingWhenNoLandmarks() {
+        val (calibrationView, router) = newCalibrationFixture()
+        calibrationView.start(nowMs = 0)
+        router.onPoseFrame(fullFrame(100))
+        assertTrue(calibrationView.isPersonDetected)
+
+        router.onPoseFrame(
+            PoseFrame(300, emptyList(), DetectionPresence.NOT_DETECTED),
+        )
+
+        assertFalse(calibrationView.isPersonDetected)
+        assertEquals("人物が検出されません", calibrationView.progressMessage)
+        assertNull(calibrationView.skeletonGuide.leftShoulder)
+    }
+
+    @Test
+    fun calibrationFeedbackReportsShoulderMissingGuidance() {
+        val (calibrationView, router) = newCalibrationFixture()
+        calibrationView.start(nowMs = 0)
+
+        // 耳のみ検出され肩が無いフレーム
+        router.onPoseFrame(
+            PoseFrame(100, listOf(keypoint(7, 40.0f, 40.0f)), DetectionPresence.DETECTED),
+        )
+
+        assertTrue(calibrationView.isPersonDetected)
+        assertTrue(calibrationView.isShoulderMissing)
+        assertEquals("肩を認識できません。画面に肩まで収めてください。", calibrationView.progressMessage)
+    }
+
+    @Test
+    fun calibrationFeedbackReportsEarMissingGuidance() {
+        val (calibrationView, router) = newCalibrationFixture()
+        calibrationView.start(nowMs = 0)
+
+        // 肩のみ検出され耳が無いフレーム
+        router.onPoseFrame(
+            PoseFrame(
+                100,
+                listOf(keypoint(11, 40.0f, 50.0f), keypoint(12, 60.0f, 50.0f)),
+                DetectionPresence.DETECTED,
+            ),
+        )
+
+        assertTrue(calibrationView.isEarMissing)
+        assertEquals("耳を認識できません。顔全体を画面に収めてください", calibrationView.progressMessage)
+    }
+
+    @Test
+    fun calibrationFeedbackIgnoresLowConfidenceKeypoints() {
+        val (calibrationView, router) = newCalibrationFixture()
+        calibrationView.start(nowMs = 0)
+
+        // 信頼度 0.1 の耳は欠測扱い (iOS minimumKeypointConfidence 0.3 相当)
+        router.onPoseFrame(
+            PoseFrame(
+                100,
+                listOf(
+                    keypoint(11, 40.0f, 50.0f),
+                    Keypoint(id = 7, x = 40.0f, y = 40.0f, confidence = 0.1f),
+                ),
+                DetectionPresence.DETECTED,
+            ),
+        )
+
+        assertTrue(calibrationView.isEarMissing)
+        assertNull(calibrationView.skeletonGuide.leftEar)
+    }
+
     @Test
     fun monitoringStartsAlertOnlyAfter5SecondsOfContinuousSlouch() {
         val session = PostureSessionManager().apply {

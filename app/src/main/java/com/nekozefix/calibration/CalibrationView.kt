@@ -5,6 +5,7 @@ import com.nekozefix.session.CalibrationResult
 import com.nekozefix.session.PostureSessionManager
 import com.nekozefix.types.CameraAuthorization
 import com.nekozefix.types.CalibrationProgress
+import com.nekozefix.types.SkeletonGuide
 
 /// 校正画面。カメラプレビュー、姿勢オーバーレイ、5.0s タイマー表示、
 /// タップ開始/一時停止/再開を提供する (FR3, BR3.1-BR3.6)。
@@ -36,6 +37,60 @@ class CalibrationView(
 
     /** 一時停止開始時刻（-1 は一時停止中でない）。 */
     private var pauseStartMs: Long = -1
+
+    /** 最新フレームの骨格ガイド（画面フィードバック表示用、PoseFrameRouter が更新する）。 */
+    var skeletonGuide: SkeletonGuide = SkeletonGuide()
+        private set
+
+    /** 人物が検出されているか（最新フレーム基準）。 */
+    var isPersonDetected: Boolean = false
+        private set
+
+    /** 人物はいるが肩キーポイントが欠測しているか。 */
+    var isShoulderMissing: Boolean = false
+        private set
+
+    /** 両耳キーポイントが欠測しているか。 */
+    var isEarMissing: Boolean = false
+        private set
+
+    /** 一時停止中か（原典の isCalibrationPaused 相当、取り消し線表示用）。 */
+    val isPaused: Boolean
+        get() = !isCalibrating && pauseStartMs >= 0 && progress != null
+
+    /** 校正完了までの残り秒数（SPEC-mod-ui-08、要求安定時間 5.0s 基準）。 */
+    val remainingSeconds: Float
+        get() = (REQUIRED_STABLE_SECONDS - elapsedSeconds).coerceIn(0.0f, REQUIRED_STABLE_SECONDS)
+
+    /** 画面フィードバック向けの進捗メッセージ（原典 CalibrationView.progressMessage 相当）。 */
+    val progressMessage: String
+        get() = when {
+            !isPersonDetected -> "人物が検出されません"
+            isShoulderMissing -> "肩を認識できません。画面に肩まで収めてください。"
+            isEarMissing -> "耳を認識できません。顔全体を画面に収めてください"
+            else -> ""
+        }
+
+    /** PoseFrameRouter から最新フレームの認識フィードバックを受理する。 */
+    fun updateSkeleton(
+        guide: SkeletonGuide,
+        personDetected: Boolean,
+        shoulderMissing: Boolean,
+        earMissing: Boolean,
+    ) {
+        skeletonGuide = guide
+        isPersonDetected = personDetected
+        isShoulderMissing = shoulderMissing
+        isEarMissing = earMissing
+    }
+
+    /** 蓄積済み安定サンプルの中央値角度（基準保存用）。 */
+    fun medianAngle(): Float? = logic.medianAngle()
+
+    private companion object {
+        /** 要求安定時間（秒）。SPEC-mod-ui-08 の表示基準。 */
+        const val REQUIRED_STABLE_SECONDS = 5.0f
+    }
 
     /** インタラクティブUI要素の data-testid（テストオートメーション用）。 */
     object TestId {
