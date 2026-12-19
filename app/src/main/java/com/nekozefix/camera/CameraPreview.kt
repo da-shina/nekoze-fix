@@ -1,6 +1,7 @@
 package com.nekozefix.camera
 
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -22,17 +23,20 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.nekozefix.types.PoseFrame
 
 /**
  * CameraX によるカメラプレビュー表示 + 前面/背面切り替え (FR1)。
  * PreviewView を Compose でラップし、ProcessCameraProvider でカメラをバインドしてプレビュー映像を表示する。
  * [switchCamera] で前面/背面カメラを切り替える。
+ * [onPoseFrame] で ML Kit ポーズ推論結果を受け取る。
  * アセット非依存、ネットワーク非依存（端末内処理のみ）。
  */
 @Composable
 fun CameraPreview(
     modifier: Modifier = Modifier,
     onCameraSwitched: ((isFront: Boolean) -> Unit)? = null,
+    onPoseFrame: ((PoseFrame) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -52,9 +56,18 @@ fun CameraPreview(
         } else {
             CameraSelector.DEFAULT_BACK_CAMERA
         }
+        val useCases = mutableListOf<androidx.camera.core.UseCase>(preview)
+        if (onPoseFrame != null) {
+            val imageAnalysis = ImageAnalysis.Builder().build()
+            imageAnalysis.setAnalyzer(
+                java.util.concurrent.Executor { r -> r.run() },
+                MlKitPoseFrameAnalyzer { frame -> onPoseFrame(frame) },
+            )
+            useCases.add(imageAnalysis)
+        }
         try {
             cameraProvider?.unbindAll()
-            cameraProvider?.bindToLifecycle(lifecycleOwner, cameraSelector, preview)
+            cameraProvider?.bindToLifecycle(lifecycleOwner, cameraSelector, *useCases.toTypedArray())
         } catch (e: Exception) {
             // カメラ利用不可時はサイレントに失敗（UI はそのまま）
         }

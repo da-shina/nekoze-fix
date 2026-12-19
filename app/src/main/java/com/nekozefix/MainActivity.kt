@@ -36,9 +36,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nekozefix.camera.CameraPermissionManager
 import com.nekozefix.camera.CameraPreview
+import com.nekozefix.camera.PoseFrameRouter
 import com.nekozefix.calibration.CalibrationLogic
 import com.nekozefix.calibration.CalibrationView
 import com.nekozefix.calibration.InMemoryBaselineProvider
+import com.nekozefix.domain.PostureAnalyzer
 import com.nekozefix.monitoring.AlertPlayer
 import com.nekozefix.monitoring.AndroidAlertMediaPlayer
 import com.nekozefix.monitoring.MonitorView
@@ -161,6 +163,16 @@ private fun NekozeFixApp() {
         )
     }
 
+    val poseFrameRouter = remember(session, calibrationView, monitorView, baselineProvider) {
+        PoseFrameRouter(
+            calibrationView = calibrationView,
+            monitorView = monitorView,
+            baselineProvider = baselineProvider,
+            analyzer = PostureAnalyzer(),
+            onUpdate = {},
+        )
+    }
+
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -215,6 +227,7 @@ private fun NekozeFixApp() {
                 authorization = authorization,
                 refreshKey = refreshTick,
                 onAction = { refreshTick++ },
+                poseFrameRouter = poseFrameRouter,
             )
 
             ViewId.Monitoring -> MonitoringScreen(
@@ -283,12 +296,17 @@ private fun CalibrationScreen(
     authorization: CameraAuthorization,
     refreshKey: Int,
     onAction: () -> Unit,
+    poseFrameRouter: PoseFrameRouter,
 ) {
     key(refreshKey) {
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
     Spacer(modifier = Modifier.height(8.dp))
     CameraPreview(
         modifier = Modifier.fillMaxWidth().height(300.dp),
+        onPoseFrame = { frame ->
+            poseFrameRouter.onPoseFrame(frame)
+            onAction()
+        },
     )
     PostureOverlayView(
         modifier = Modifier.fillMaxWidth().height(300.dp),
