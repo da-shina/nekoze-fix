@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -37,6 +38,7 @@ import com.nekozefix.calibration.CalibrationLogic
 import com.nekozefix.calibration.CalibrationView
 import com.nekozefix.calibration.InMemoryBaselineProvider
 import com.nekozefix.camera.CameraPermissionManager
+import com.nekozefix.camera.CameraPreview
 import com.nekozefix.monitoring.AlertPlayer
 import com.nekozefix.monitoring.AndroidAlertMediaPlayer
 import com.nekozefix.monitoring.MonitorView
@@ -283,7 +285,9 @@ private fun CalibrationScreen(
 ) {
     key(refreshKey) {
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(8.dp))
+    CameraPreview(modifier = Modifier.fillMaxWidth().height(300.dp))
+    Spacer(modifier = Modifier.height(8.dp))
     Text(
         text = view.progress?.let { progress ->
             "経過: ${progress.elapsedSeconds} 秒\nサンプル数: ${progress.samples}"
