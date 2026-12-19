@@ -156,7 +156,7 @@ class CalibrationViewTest {
     }
 
     @Test
-    fun remainingSecondsCountsDownFromRequiredDuration() {
+    fun test_remainingSecondsCountsDownFromRequiredDuration() {
         val (view, _, _) = newView()
         // waitingForPerson: 残り時間は全量 (SPEC-mod-ui-08)
         assertEquals(5.0f, view.remainingSeconds)
@@ -170,7 +170,7 @@ class CalibrationViewTest {
     }
 
     @Test
-    fun isPausedReflectsPauseStateOnly() {
+    fun test_isPausedReflectsPauseStateOnly() {
         val (view, _, _) = newView()
 
         assertFalse(view.isPaused)

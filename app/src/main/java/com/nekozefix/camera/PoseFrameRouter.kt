@@ -1,19 +1,16 @@
 package com.nekozefix.camera
 
 import com.nekozefix.calibration.BaselineProvider
-import com.nekozefix.calibration.CalibrationBaseline
 import com.nekozefix.calibration.CalibrationView
 import com.nekozefix.calibration.TimedConditionGate
 import com.nekozefix.domain.PostureAnalyzer
 import com.nekozefix.monitoring.MonitorView
 import com.nekozefix.services.DimPowerPolicy
-import com.nekozefix.session.CalibrationResult
 import com.nekozefix.session.PostureEvent
 import com.nekozefix.types.DetectionPresence
 import com.nekozefix.types.DisplayedPosture
 import com.nekozefix.types.Keypoint
 import com.nekozefix.types.PoseFrame
-import com.nekozefix.types.ReferenceVector
 import com.nekozefix.types.SkeletonGuide
 import kotlin.math.abs
 
@@ -34,13 +31,14 @@ class PoseFrameRouter(
     private val dimPowerPolicy: DimPowerPolicy,
     private val analyzer: PostureAnalyzer = PostureAnalyzer(),
     private val onUpdate: () -> Unit = {},
-    /** 校正完了時に基準を保存先へ渡す（未配線だと監視側が基準なしで常に早期復帰する）。 */
-    private val onBaselineCalibrated: (CalibrationBaseline) -> Unit = {},
 ) {
 
     private val slouchGate = TimedConditionGate(SLOUCH_CONFIRMATION_MS)
 
-    /** 低信頼度キーポイントは欠測扱いとする閾値（iOS minimumKeypointConfidence 0.3 に合わせる）。 */
+    /**
+     * 低信頼度キーポイントは欠測扱いとする閾値（iOS minimumKeypointConfidence 0.3 に合わせる）。
+     * TODO: 数値根拠を design.md / ADR に登録し、コードと同期する（tech.md Development Standards）。
+     */
     private val KEYPOINT_CONFIDENCE_THRESHOLD = 0.3f
 
     fun onPoseFrame(frame: PoseFrame) {
@@ -52,14 +50,7 @@ class PoseFrameRouter(
             publishCalibrationFeedback(frame)
             val angle = nearSideEarShoulderAngleDegrees(frame)
             if (angle != null) {
-                val result = calibrationView.onSample(angle, frame.timestamp)
-                // 校正完了時に基線を保存先へ渡す（監視側の基準ベクトルの元になる）。
-                if (result is CalibrationResult.Completed) {
-                    publishBaselineOnComplete(
-                        calibrationView.medianAngle() ?: 0.0f,
-                        calibrationView.progress?.samples ?: 0,
-                    )
-                }
+                calibrationView.onSample(angle, frame.timestamp)
             }
             onUpdate()
             return
@@ -114,13 +105,8 @@ class PoseFrameRouter(
         val nearShoulder = nearSide?.first
         val nearEar = nearSide?.second
 
-        val angleDegrees = if (nearShoulder != null && nearEar != null) {
-            val dx = nearEar.x - nearShoulder.x
-            val dy = nearEar.y - nearShoulder.y
-            abs(Math.toDegrees(Math.atan2(dx.toDouble(), -dy.toDouble()))).toFloat()
-        } else {
-            0.0f
-        }
+        // 角度算出は Domain と同一の近側選択＋atan2(dx, -dy) ロジックを再利用（重複防止）
+        val angleDegrees = nearSideEarShoulderAngleDegrees(frame) ?: 0.0f
 
         val distance = if (nearShoulder != null && nearEar != null) {
             abs(nearShoulder.x - nearEar.x)
@@ -166,23 +152,6 @@ class PoseFrameRouter(
     /** 信頼度閾値以上のキーポイントのみ返す。 */
     private fun trustedKeypoint(frame: PoseFrame, id: Int): Keypoint? =
         frame.keypoints.firstOrNull { it.id == id && it.confidence >= KEYPOINT_CONFIDENCE_THRESHOLD }
-
-    /** 校正完了時に基線を保存先へ渡す。監視中の基準ベクトル・基準距離の元になる。 */
-    private fun publishBaselineOnComplete(medianAngle: Float, sampleCount: Int) {
-        // 近側肩-耳ベクトルを基準線として保持（最後の有効フレームから再構築は router が保持しないため、
-        // ここでは medianAngle とサンプル数のみを基線とし、referenceVector は画像垂直をフォールバックとする）
-        val baseline = CalibrationBaseline(
-            referenceVector = ReferenceVector(
-                id = "calibration-${System.currentTimeMillis()}",
-                gravity = floatArrayOf(0f, 0f, -1f),
-                shoulderLine = floatArrayOf(0f, 0f, 0f),
-                imageVertical = floatArrayOf(0f, -1f, 0f),
-            ),
-            medianAngle = medianAngle,
-            sampleCount = sampleCount,
-        )
-        onBaselineCalibrated(baseline)
-    }
 
     /**
      * [PostureAnalyzer] と同じ近側選択で肩-耳角度(度)を算出する。

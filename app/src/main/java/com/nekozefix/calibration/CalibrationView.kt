@@ -58,9 +58,13 @@ class CalibrationView(
     val isPaused: Boolean
         get() = !isCalibrating && pauseStartMs >= 0 && progress != null
 
-    /** 校正完了までの残り秒数（SPEC-mod-ui-08、要求安定時間 5.0s 基準）。 */
+    /** 校正完了までの残り秒数（SPEC-mod-ui-08、CalibrationProgress 状態から導出、要求安定時間 5.0s 基準）。 */
     val remainingSeconds: Float
-        get() = (REQUIRED_STABLE_SECONDS - elapsedSeconds).coerceIn(0.0f, REQUIRED_STABLE_SECONDS)
+        get() = when {
+            !isCalibrating && progress == null -> REQUIRED_STABLE_SECONDS // waitingForPerson
+            isCalibrating -> (REQUIRED_STABLE_SECONDS - elapsedSeconds).coerceIn(0.0f, REQUIRED_STABLE_SECONDS) // accumulating
+            else -> 0.0f // completed
+        }
 
     /** 画面フィードバック向けの進捗メッセージ（原典 CalibrationView.progressMessage 相当）。 */
     val progressMessage: String

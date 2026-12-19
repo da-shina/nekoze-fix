@@ -21,6 +21,4 @@ data class SkeletonGuide(
     val slouchAngleDegrees: Float? = null,
     /** 耳-肩距離（正規化座標単位）。 */
     val earShoulderDistance: Float? = null,
-    /** プレビュー画像のアスペクト比（AspectFit 補正用）。 */
-    val imageAspectRatio: Float = 4.0f / 3.0f,
 )

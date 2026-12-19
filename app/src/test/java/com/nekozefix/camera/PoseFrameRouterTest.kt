@@ -131,7 +131,7 @@ class PoseFrameRouterTest {
     )
 
     @Test
-    fun calibrationFeedbackPublishesSkeletonAndPersonDetected() {
+    fun test_calibrationFeedbackPublishesSkeletonAndPersonDetected() {
         val (calibrationView, router) = newCalibrationFixture()
         calibrationView.start(nowMs = 0)
 
@@ -150,7 +150,7 @@ class PoseFrameRouterTest {
     }
 
     @Test
-    fun calibrationFeedbackReportsPersonMissingWhenNoLandmarks() {
+    fun test_calibrationFeedbackReportsPersonMissingWhenNoLandmarks() {
         val (calibrationView, router) = newCalibrationFixture()
         calibrationView.start(nowMs = 0)
         router.onPoseFrame(fullFrame(100))
@@ -166,7 +166,7 @@ class PoseFrameRouterTest {
     }
 
     @Test
-    fun calibrationFeedbackReportsShoulderMissingGuidance() {
+    fun test_calibrationFeedbackReportsShoulderMissingGuidance() {
         val (calibrationView, router) = newCalibrationFixture()
         calibrationView.start(nowMs = 0)
 
@@ -181,7 +181,7 @@ class PoseFrameRouterTest {
     }
 
     @Test
-    fun calibrationFeedbackReportsEarMissingGuidance() {
+    fun test_calibrationFeedbackReportsEarMissingGuidance() {
         val (calibrationView, router) = newCalibrationFixture()
         calibrationView.start(nowMs = 0)
 
@@ -199,7 +199,7 @@ class PoseFrameRouterTest {
     }
 
     @Test
-    fun calibrationFeedbackIgnoresLowConfidenceKeypoints() {
+    fun test_calibrationFeedbackIgnoresLowConfidenceKeypoints() {
         val (calibrationView, router) = newCalibrationFixture()
         calibrationView.start(nowMs = 0)
 
