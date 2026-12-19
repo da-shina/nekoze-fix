@@ -1,0 +1,17 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-monitoring",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/nekozefix/session/SessionError.kt" },
+    { "path": "src/main/java/com/nekozefix/session/PostureEvent.kt" },
+    { "path": "src/main/java/com/nekozefix/session/SessionController.kt" },
+    { "path": "src/main/java/com/nekozefix/session/PostureSessionManager.kt" },
+    { "path": "src/main/java/com/nekozefix/calibration/BaselineProvider.kt" },
+    { "path": "src/main/java/com/nekozefix/monitoring/AlertMediaPlayer.kt" },
+    { "path": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "path": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "path": "src/test/java/com/nekozefix/monitoring/AlertPlayerTest.kt" },
+    { "path": "src/test/java/com/nekozefix/monitoring/MonitorViewTest.kt" }
+  ]
+}

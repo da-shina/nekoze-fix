@@ -1,0 +1,23 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-monitoring",
+  "upstream_ids": ["FR4.1", "FR4.2", "FR5.1", "FR5.2", "FR5.3", "NFR2.1", "NFR2.2", "NFR2.3", "NFR2.4", "NFR2.5", "NFR2.6", "NFR1.1", "NFR1.2", "NFR7.1", "NFR7.2"],
+  "coverage": [
+    { "id": "FR4.1", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "FR4.2", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "FR5.1", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "FR5.2", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "FR5.3", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "NFR2.1", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "NFR2.2", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "NFR2.3", "status": "OK", "target": "src/main/java/com/nekozefix/session/PostureSessionManager.kt" },
+    { "id": "NFR2.4", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "NFR2.5", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "NFR2.6", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "NFR1.1", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "NFR1.2", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" },
+    { "id": "NFR7.1", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/MonitorView.kt" },
+    { "id": "NFR7.2", "status": "OK", "target": "src/main/java/com/nekozefix/monitoring/AlertPlayer.kt" }
+  ],
+  "reverse": []
+}

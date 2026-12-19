@@ -1,0 +1,24 @@
+[
+  {
+    "uuid": "01a272bf-fc04-7202-9d71-6221eaed9248",
+    "slug": "ios-android-port",
+    "dirName": "261214-ios-android-port",
+    "scope": "mvp",
+    "repos": [],
+    "status": "complete",
+    "request": "7281b691",
+    "repos_named": true
+  },
+  {
+    "uuid": "01a28cf5-5b57-7db5-af73-cd1520f79b68",
+    "slug": "nice-to-have",
+    "dirName": "261219-nice-to-have",
+    "scope": "feature",
+    "repos": [
+      "NekozeFix-spec",
+      "sample-reverse-spec-flow"
+    ],
+    "status": "in-flight",
+    "request": "707064db"
+  }
+]

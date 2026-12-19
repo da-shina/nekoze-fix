@@ -1,0 +1,36 @@
+{
+  "stage": "functional-design",
+  "unit": "u1-launch-permission",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR2.4",
+    "FR6.1",
+    "FR6.2"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "BR2.1" },
+    { "id": "FR1.2", "status": "OK", "target": "BR2.2" },
+    { "id": "FR2.1", "status": "OK", "target": "BR2.3" },
+    { "id": "FR2.2", "status": "OK", "target": "BR2.4" },
+    { "id": "FR2.3", "status": "OK", "target": "BR2.5" },
+    { "id": "FR2.4", "status": "OK", "target": "BR2.6" },
+    { "id": "FR6.1", "status": "OK", "target": "BR2.9" },
+    { "id": "FR6.2", "status": "OK", "target": "BR2.10" }
+  ],
+  "reverse": [
+    { "id": "BR2.1", "status": "OK", "target": "FR1.1" },
+    { "id": "BR2.2", "status": "OK", "target": "FR1.2" },
+    { "id": "BR2.3", "status": "OK", "target": "FR2.1" },
+    { "id": "BR2.4", "status": "OK", "target": "FR2.2" },
+    { "id": "BR2.5", "status": "OK", "target": "FR2.3" },
+    { "id": "BR2.6", "status": "OK", "target": "FR2.4" },
+    { "id": "BR2.7", "status": "OK", "target": "technical validation rule (u-types BR1.6)" },
+    { "id": "BR2.8", "status": "OK", "target": "technical validation rule (u-types BR1.7)" },
+    { "id": "BR2.9", "status": "OK", "target": "FR6.1" },
+    { "id": "BR2.10", "status": "OK", "target": "FR6.2" }
+  ]
+}

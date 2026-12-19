@@ -1,0 +1,11 @@
+manifest	9bb3bd3507ff0c0ba652ab850afaff1e51cfefccef588247788183f1767a654d	-
+	src/main/java/com/nekozefix/camera/CameraPermissionManager.kt	100644	71089252ce96a0676120a26c35752b743d2189fd5d8451f89de3f758ff3d77ed
+	src/main/java/com/nekozefix/domain/PostureAnalyzer.kt	100644	1fc0ec9fe235777c3b94dbcc87b6b39a40cf00e5cb59c201407c9b1fff7f19a6
+	src/main/java/com/nekozefix/session/PostureSessionManager.kt	100644	bf913982942140218041ba958f06a381c16a14171268313b7ab6b97fb4fd0c58
+	src/main/java/com/nekozefix/ui/PermissionView.kt	100644	675171ce4e7791b1e0488f803c88c38371e88b3db915d216dfd7224621831d67
+	src/main/java/com/nekozefix/ui/RootView.kt	100644	7097719f3fbc417af29821ad9cef25057a4afea77dbfee8ad62f00978eedb0b8
+	src/main/java/com/nekozefix/ui/SplashView.kt	100644	de6ff0c767bfe26ba21b5a8fe3f14621839599ba0270620d14b2d298cf74d330
+	src/test/java/com/nekozefix/domain/PostureAnalyzerTest.kt	100644	7751a9844c98682bd3811e59754c0fc649dfd36e8aef4d6d5743e0f7ddb1af8a
+	src/test/java/com/nekozefix/ui/PermissionViewTest.kt	100644	557063219f873fce72e788daa7f90b2d170b1e525c3eb9385bab1eda7036d210
+	src/test/java/com/nekozefix/ui/RootViewTest.kt	100644	f0cec93fa45e349253ff6c20cfac3b80c274bb4e035477a254e365bbbcab53ba
+	src/test/java/com/nekozefix/ui/SplashViewTest.kt	100644	6fab266c397cbe60c8ec14bdee88573c314b16d08fd1dd4ff607cd9404196e68

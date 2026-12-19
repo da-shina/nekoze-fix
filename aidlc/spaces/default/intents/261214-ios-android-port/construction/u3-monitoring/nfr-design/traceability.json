@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-monitoring",
+  "upstream_ids": ["NFR2.1", "NFR2.2", "NFR2.3", "NFR2.4", "NFR2.5", "NFR2.6", "NFR1.1", "NFR1.2", "NFR7.1", "NFR7.2", "C-03.1", "C-05.1"],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "MonitorView lazy render; shallow view hierarchy" },
+    { "id": "NFR2.2", "status": "OK", "target": "FrameThrottle 15fps normal / 10fps dimmed" },
+    { "id": "NFR2.3", "status": "OK", "target": "Monotonic-clock TimedConditionGate ≤100ms error" },
+    { "id": "NFR2.4", "status": "OK", "target": "Near-side selection + hysteresis ≤16ms/frame" },
+    { "id": "NFR2.5", "status": "OK", "target": "CameraX Analysis use case; capped resolution" },
+    { "id": "NFR2.6", "status": "OK", "target": "MediaPlayer raw resource; ≤8MB heap" },
+    { "id": "NFR1.1", "status": "OK", "target": "Zero network dependencies in u3-monitoring" },
+    { "id": "NFR1.2", "status": "OK", "target": "No server/DB components" },
+    { "id": "NFR7.1", "status": "OK", "target": "Zero hardcoded secrets" },
+    { "id": "NFR7.2", "status": "OK", "target": "Memory-only monitoring state" },
+    { "id": "C-03.1", "status": "OK", "target": "Types imported from U1 com.nekozefix.types" },
+    { "id": "C-05.1", "status": "OK", "target": "SessionController imported from U2 com.nekozefix.session" }
+  ],
+  "reverse": ["none-at-mvp: no downstream code-generation or other artifacts reference this nfr-design yet"]
+}

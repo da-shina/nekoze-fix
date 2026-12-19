@@ -1,0 +1,31 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-calibration",
+  "upstream_ids": ["NFR2.1", "NFR2.2", "NFR2.3", "NFR2.4", "NFR2.5", "NFR2.6", "NFR1.1", "NFR1.2", "NFR7.1", "NFR7.2", "C-02.1", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR1.9", "NFR1.10", "NFR5.1", "NFR5.2", "NFR6.1", "NFR6.2"],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "CalibrationView lazy inflation; shallow view hierarchy" },
+    { "id": "NFR2.2", "status": "OK", "target": "30Hz accumulation loop on Choreographer frames" },
+    { "id": "NFR2.3", "status": "OK", "target": "Monotonic-clock TimedConditionGate ≤100ms error" },
+    { "id": "NFR2.4", "status": "OK", "target": "Circular buffer median check ≤16ms/sample" },
+    { "id": "NFR2.5", "status": "OK", "target": "CameraX ImageAnalysis at 720p, 30fps" },
+    { "id": "NFR2.6", "status": "OK", "target": "Pre-allocated buffer; ≤8MB heap" },
+    { "id": "NFR1.1", "status": "OK", "target": "Zero network dependencies in u2-calibration" },
+    { "id": "NFR1.2", "status": "OK", "target": "No server/DB components" },
+    { "id": "NFR7.1", "status": "OK", "target": "Zero hardcoded secrets" },
+    { "id": "NFR7.2", "status": "OK", "target": "Memory-only calibration state" },
+    { "id": "C-02.1", "status": "OK", "target": "Types imported from U1 com.nekozefix.types" },
+    { "id": "NFR1.3", "status": "OK", "target": "Single CalibrationLogic instance" },
+    { "id": "NFR1.4", "status": "OK", "target": "Frame-drop backpressure policy" },
+    { "id": "NFR1.5", "status": "OK", "target": "Single APK, single user, in-process state" },
+    { "id": "NFR1.6", "status": "OK", "target": "fired flag ensures exactly-once" },
+    { "id": "NFR1.7", "status": "OK", "target": "startTimeMs=-1; fired=false on reset" },
+    { "id": "NFR1.8", "status": "OK", "target": "Continuous duration tracking; 1.0s gap resets" },
+    { "id": "NFR1.9", "status": "OK", "target": "Sealed CalibrationResult with all failure variants" },
+    { "id": "NFR1.10", "status": "OK", "target": "Zero Services imports in CalibrationLogic" },
+    { "id": "NFR5.1", "status": "OK", "target": "JUnit 5 test-after ordering" },
+    { "id": "NFR5.2", "status": "OK", "target": "JUnit 5 coverage ≥80%" },
+    { "id": "NFR6.1", "status": "OK", "target": "Happy-path test: 5.0s stable accumulation → Completed" },
+    { "id": "NFR6.2", "status": "OK", "target": "Timeout instability + dropout reset edge tests" }
+  ],
+  "reverse": []
+}
