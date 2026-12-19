@@ -326,6 +326,20 @@ private fun CalibrationScreen(
     onAction: () -> Unit,
     poseFrameRouter: PoseFrameRouter,
 ) {
+    // CalibrationView の skeletonGuide 更新を Compose 状態として追跡し、
+    // オーバーレイを再描画する（プレーン var プロパティだけでは再構成がトリガーされないため）。
+    val skeletonGuideState = remember(view) { mutableStateOf(view.skeletonGuide) }
+    DisposableEffect(view) {
+        val previous = view.onSkeletonGuideChanged
+        view.onSkeletonGuideChanged = { guide ->
+            previous(guide)
+            skeletonGuideState.value = guide
+        }
+        onDispose {
+            view.onSkeletonGuideChanged = previous
+        }
+    }
+
     // CameraPreview は key の外に置く。key 内にあると refreshKey の変化
     // （フレーム毎の再読込）で PreviewView が破棄・再生成され、カメラ映像が明滅する。
     Text(text = "校正", style = MaterialTheme.typography.headlineMedium)
@@ -342,7 +356,7 @@ private fun CalibrationScreen(
             },
         )
         PostureOverlayView(
-            skeletonGuide = view.skeletonGuide,
+            skeletonGuide = skeletonGuideState.value,
             modifier = Modifier.fillMaxSize(),
         )
     }

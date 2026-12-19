@@ -152,7 +152,8 @@ class CalibrationViewTest {
         assertEquals(CalibrationResult.Failed(CalibrationFailure.Unstable), listener.received)
         assertFalse(session.isCalibrationComplete)
         assertEquals(SessionPhase.Calibration, session.phase)
-        assertFalse(view.isCalibrating)
+        // Unstable はリセットのみで校正を継続（ユーザーの動きに追従するため）
+        assertTrue(view.isCalibrating)
     }
 
     @Test

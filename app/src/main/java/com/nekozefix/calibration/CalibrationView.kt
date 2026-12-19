@@ -1,5 +1,6 @@
 package com.nekozefix.calibration
 
+import com.nekozefix.session.CalibrationFailure
 import com.nekozefix.session.CalibrationListener
 import com.nekozefix.session.CalibrationResult
 import com.nekozefix.session.PostureSessionManager
@@ -15,6 +16,8 @@ class CalibrationView(
     private val logic: CalibrationLogic,
     private val listener: CalibrationListener?,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    /** 骨格ガイド更新時の通知（Compose 再構成トリガー用）。 */
+    var onSkeletonGuideChanged: (SkeletonGuide) -> Unit = {},
 ) {
 
     /** 校正中か。 */
@@ -86,6 +89,7 @@ class CalibrationView(
         isPersonDetected = personDetected
         isShoulderMissing = shoulderMissing
         isEarMissing = earMissing
+        onSkeletonGuideChanged(guide)
     }
 
     /** 蓄積済み安定サンプルの中央値角度（基準保存用）。 */
@@ -167,13 +171,34 @@ class CalibrationView(
     }
 
     private fun onResult(result: CalibrationResult) {
-        isCalibrating = false
         when (result) {
             is CalibrationResult.Completed -> {
+                isCalibrating = false
                 session.completeCalibration() // setPhase(Monitoring) (BR3.3)
                 listener?.onCalibrationResult(result) // C-04
             }
-            is CalibrationResult.Failed -> listener?.onCalibrationResult(result)
+            is CalibrationResult.Failed -> when (result.reason) {
+                is CalibrationFailure.Timeout -> {
+                    // 5.0s タイムアウト：校正を終了
+                    isCalibrating = false
+                    listener?.onCalibrationResult(result)
+                }
+                is CalibrationFailure.Dropout -> {
+                    // 1.0s 以上サンプル途切れ：校正を終了
+                    isCalibrating = false
+                    listener?.onCalibrationResult(result)
+                }
+                is CalibrationFailure.Unstable -> {
+                    // ユーザーの動きで一時的に不安定：リセットのみで校正を継続
+                    logic.reset()
+                    listener?.onCalibrationResult(result)
+                }
+                is CalibrationFailure.Cancelled -> {
+                    // ユーザーによるキャンセル：校正を終了
+                    isCalibrating = false
+                    listener?.onCalibrationResult(result)
+                }
+            }
         }
     }
 }
