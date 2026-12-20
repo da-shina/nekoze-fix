@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "unit": "u-types",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/nekozefix/types/SessionPhase.kt" },
+    { "path": "src/main/java/com/nekozefix/types/Keypoint.kt" },
+    { "path": "src/main/java/com/nekozefix/types/PoseFrame.kt" },
+    { "path": "src/main/java/com/nekozefix/types/PostureVerdict.kt" },
+    { "path": "src/main/java/com/nekozefix/types/ReferenceVector.kt" },
+    { "path": "src/main/java/com/nekozefix/types/CalibrationProgress.kt" },
+    { "path": "src/main/java/com/nekozefix/types/SessionSnapshot.kt" },
+    { "path": "src/main/java/com/nekozefix/types/CameraPosition.kt" },
+    { "path": "src/main/java/com/nekozefix/types/CameraAuthorization.kt" },
+    { "path": "src/main/java/com/nekozefix/types/DetectionPresence.kt" },
+    { "path": "src/main/java/com/nekozefix/types/DisplayedPosture.kt" },
+    { "path": "src/main/java/com/nekozefix/types/MotionUpdateFrequency.kt" },
+    { "path": "src/test/java/com/nekozefix/types/SessionPhaseTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/KeypointTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/PoseFrameTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/PostureVerdictTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/ReferenceVectorTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/CalibrationProgressTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/SessionSnapshotTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/CameraPositionTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/CameraAuthorizationTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/DetectionPresenceTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/DisplayedPostureTest.kt" },
+    { "path": "src/test/java/com/nekozefix/types/MotionUpdateFrequencyTest.kt" }
+  ]
+}

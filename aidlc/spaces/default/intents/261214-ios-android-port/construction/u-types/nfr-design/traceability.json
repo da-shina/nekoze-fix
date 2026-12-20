@@ -1,0 +1,16 @@
+{
+  "stage": "nfr-design",
+  "unit": "u-types",
+  "upstream_ids": [
+    "NFR7.1",
+    "NFR1.1"
+  ],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "SD-SEC1.1" },
+    { "id": "NFR1.1", "status": "OK", "target": "SD-SEC1.2" }
+  ],
+  "reverse": [
+    { "id": "SD-SEC1.1", "status": "OK", "target": "NFR7.1/SEC1.1" },
+    { "id": "SD-SEC1.2", "status": "OK", "target": "NFR1.1/SEC1.2" }
+  ]
+}
