@@ -183,6 +183,6 @@ class PoseFrameRouter(
         const val RIGHT_SHOULDER_ID = 12
         const val LEFT_EAR_ID = 7
         const val RIGHT_EAR_ID = 8
-        const val SLOUCH_CONFIRMATION_MS = 5_000L
+        const val SLOUCH_CONFIRMATION_MS = 3_000L
     }
 }
