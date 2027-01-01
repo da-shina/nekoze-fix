@@ -48,7 +48,8 @@ class PoseFrameRouter(
         if (calibrationView.isCalibrating) {
             // 角度が算出できなくても（肩・耳欠測など）画面フィードバックは必ず送る。
             publishCalibrationFeedback(frame)
-            val angle = nearSideEarShoulderAngleDegrees(frame)
+            val nearSide = analyzer.selectNearSide(frame.keypoints)
+            val angle = analyzer.shoulderEarAngle(nearSide.shoulder, nearSide.ear)
             if (angle != null) {
                 calibrationView.onSample(angle, frame.timestamp)
             }

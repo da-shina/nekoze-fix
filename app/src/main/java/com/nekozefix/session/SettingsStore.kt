@@ -57,7 +57,7 @@ class SettingsStore(private val storage: SettingsStorage) {
         const val DEFAULT_SLOUCH_THRESHOLD_DEGREES = 5.0f
         const val DEFAULT_SLOUCH_DISTANCE_THRESHOLD_PERCENT = 8.0f
         const val DEFAULT_IS_MONITORING_ENABLED = false
-        const val DEFAULT_CAMERA_POSITION = CameraPosition.FRONT
+        val DEFAULT_CAMERA_POSITION = CameraPosition.FRONT
 
         val MIN_SLOUCH_THRESHOLD_DEGREES = 1.0f
         val MAX_SLOUCH_THRESHOLD_DEGREES = 20.0f
