@@ -2,103 +2,75 @@
 
 ## Repository Nature
 
-This is a **specification/documentation repository**, not an application codebase. It contains reverse-engineered Markdown specifications of an iOS Swift app plus the extraction pipeline assets that produced them. There is no buildable application code, no package manager manifest, no test suite, and no CI configuration within this repo.
+This is the iOS/iPadOS SwiftUI application repository for NekozeFix. It contains 23 Swift source files under `NekozeFix/`, 34 XCTest files plus 1 test double under `NekozeFixTests/`, and the Xcode project `NekozeFix.xcodeproj` (scheme `NekozeFix`).
 
-The original application source (23 Swift files) lives outside this repo at `/Users/cabos/GitHub/nekoze-fix/NekozeFix` and is reference-only (not copied into this repo).
+Build and test commands are documented in `README.md:28-40`:
+
+```bash
+xcodebuild -project NekozeFix.xcodeproj -scheme NekozeFix \
+  -destination 'platform=iOS,name=<device-name>' build
+
+xcodebuild -project NekozeFix.xcodeproj -scheme NekozeFix \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+```
+
+Project documentation and records live under `.kiro/` (steering, specs), `docs/adr/` (26 ADRs), `CONTEXT.md` (domain glossary), `measurements/`, and `scripts/`. The AI-DLC workspace is under `aidlc/`; `validate_components.py` is a small validation utility.
 
 ## Directory Layout
 
 ```
-NekozeFix-spec/
-├── AGENTS.md                  # Repo entry point / operating rules
-├── CLAUDE.md                  # Pointer to AGENTS.md
-├── HOST.md                    # Host-specific harness rules
-├── .gitattributes
-├── .gitignore
-├── specs/                     # Reverse-engineered specifications (the deliverables)
-│   ├── AGENTS.md
-│   ├── index.md               # SPEC-ID → file path index (11 specs)
-│   ├── api.md                 # SPEC-api-01 — external interface contracts
-│   ├── behavior.md            # SPEC-behavior-01 — state/behavior flows
-│   ├── cross-cutting.md       # Horizontal concerns tracking (template only)
-│   ├── data.md                # SPEC-data-01 — data model / dictionary
-│   ├── overview.md            # SPEC-overview-01 — system overview
-│   ├── modules/
-│   │   ├── _template.md
-│   │   ├── domain.md          # SPEC-mod-domain-01
-│   │   ├── services.md        # SPEC-mod-services-01
-│   │   ├── session.md         # SPEC-mod-session-01
-│   │   ├── types.md           # SPEC-mod-types-01
-│   │   └── ui.md              # SPEC-mod-ui-01
-│   └── rebuild/
-│       ├── _capability-template.md
-│       ├── _job-spec-template.md
-│       ├── _nonfunctional-template.md
-│       ├── _report-spec-template.md
-│       ├── _screen-map-template.md
-│       └── _template.md
-├── spec-extraction/           # Extraction pipeline assets & records
-│   ├── AGENTS.md              # Pipeline operating rules
-│   ├── pipeline-procedure.md  # Phase 0-4 runtime contract (1549 lines)
-│   ├── 00-ingestion/          # Phase 0: ingestion / scope
-│   │   ├── gate-config.env
-│   │   ├── references.md
-│   │   ├── scope.md
-│   │   ├── source-baseline.env
-│   │   └── source-baseline.files (46 files, fingerprinted)
-│   ├── 01-code-graph/         # Phase 1: code graph
-│   │   ├── code-graph.md      # node + edge registry (14 nodes)
-│   │   ├── enumeration.md     # independent source denominator
-│   │   ├── roadmap.md         # N/A (single capability)
-│   │   ├── work-plan.md       # WP-01..WP-07, all complete
-│   │   ├── identifiers/       # entrypoint.txt, framework.txt, type.txt, type.excluded
-│   │   └── ...enum/type files
-│   ├── 02-analysis/           # Phase 2: category analysis
-│   │   ├── _template.md
-│   │   ├── cross-cutting.md
-│   │   └── wp01-entrypoint.md .. wp07-ui.md
-│   ├── 03-audit/              # Phase 4: audit
-│   │   ├── claude-verify-check.sh
-│   │   ├── density-ledger.tsv
-│   │   ├── gate-details.log
-│   │   ├── gate-results.md
-│   │   ├── gate-runs.tsv
-│   │   ├── gate-snippets.sh
-│   │   ├── gate-verdicts.tsv
-│   │   ├── gates.sh
-│   │   ├── observed-anomalies.md
-│   │   ├── rebuild-readiness.md
-│   │   └── traceability.md
-│   ├── docs/
-│   │   ├── decisions/decisions.md
-│   │   └── knowledge/ (FRAMEWORK-VERSION, HOST-APPLIED, lessons-learned.md, pipeline.md, playbook.md)
-│   ├── pipeline-procedure.md
-│   ├── procedures/rebuild-layer.md
-│   └── worklog/               # session-context.md, worklog.md, templates
-└── .DS_Store
+nekoze-fix/
+├── NekozeFix/                       # App source (23 Swift files)
+│   ├── NekozeFixApp.swift           # @main entry point
+│   ├── Types/PostureTypes.swift     # Shared value types/protocols/enums
+│   ├── Domain/                      # PostureAnalyzer, CalibrationLogic, TimedConditionGate
+│   ├── Services/                    # CameraSessionManager, PoseDetector, MotionService,
+│   │                                #   DeviceRotationService, AlertPlayer
+│   ├── Session/                     # PostureSessionManager, DimPowerPolicy, FrameThrottle,
+│   │                                #   MainHopGate, ProlongedAbsenceTracker, SettingsStore
+│   ├── UI/                          # RootView, SplashView, PermissionView, CalibrationView,
+│   │                                #   MonitorView, CameraPreviewView, PostureOverlayView
+│   ├── Assets.xcassets/             # App icons/images
+│   ├── Resources/usagi-to-kame.caf  # Alert sound
+│   └── Info.plist
+├── NekozeFixTests/                  # XCTest suite (34 test files + 1 test double)
+├── NekozeFix.xcodeproj/             # Xcode project (scheme NekozeFix)
+├── README.md                        # Usage, build/test commands, audio credit
+├── CONTEXT.md                       # Domain glossary
+├── CLAUDE.md                        # Project memory pointer
+├── LICENSE                          # MIT
+├── .coderabbit.yaml
+├── .kiro/
+│   ├── steering/                    # product.md, tech.md, structure.md, roadmap.md, ...
+│   └── specs/                       # Feature specs (requirements/design/tasks/research)
+├── docs/adr/                        # ADR-0001 .. ADR-0026
+├── measurements/raw/                # Device measurement logs
+├── scripts/measure-dim.sh
+├── aidlc/                           # AI-DLC workspace (codekb, memory, intents)
+└── validate_components.py           # Component YAML well-formedness utility
 ```
 
 ## File Classification
 
 | File/Directory | Type | Classification | Purpose |
 |----------------|------|----------------|---------|
-| `specs/overview.md` | Markdown spec | Deliverable | System overview (ISO 29148 §1-§2) |
-| `specs/api.md` | Markdown spec | Deliverable | External interface contracts |
-| `specs/data.md` | Markdown spec | Deliverable | Data model / dictionary |
-| `specs/behavior.md` | Markdown spec | Deliverable | Behavior / state flows |
-| `specs/modules/*.md` (6 files) | Markdown spec | Deliverable | Per-module specs (Types, Domain, Services, Session, UI + template) |
-| `specs/rebuild/_*.md` (6 files) | Markdown template | Deliverable | Rebuild-layer templates (unused — REBUILD_LAYER=off) |
-| `specs/index.md` | Markdown index | Deliverable | SPEC-ID → path index |
-| `specs/cross-cutting.md` | Markdown spec | Deliverable | Horizontal concerns tracking |
-| `spec-extraction/*` | Various | Work asset | Extraction pipeline inputs/records/outputs |
-| `*.env`, `*.files`, `*.tsv`, `*.log`, `*.sh` | Config/data | Work asset | Gate config, baseline fingerprints, audit logs |
-| `*.md` under `spec-extraction/docs/` | Markdown | Work asset | Decisions (ADR), knowledge (pipeline, playbook, lessons) |
+| `NekozeFix/**/*.swift` | Swift source | Application | App implementation across 5 layers |
+| `NekozeFixTests/*.swift` | Swift tests | Test | XCTest suites and test doubles |
+| `NekozeFix.xcodeproj/project.pbxproj` | Xcode project | Build config | Targets, schemes, file registration |
+| `README.md` | Markdown | Documentation | Usage, build/test commands, credits |
+| `CONTEXT.md` | Markdown | Documentation | Domain terminology |
+| `.kiro/steering/*.md` | Markdown | Project memory | Product/tech/structure/roadmap guidance |
+| `.kiro/specs/<feature>/*` | Markdown/JSON | Specification | Feature requirements, design, tasks, measurements |
+| `docs/adr/*.md` | Markdown | Architecture record | Decision records 0001–0026 |
+| `measurements/**`, `scripts/**` | Data/script | Measurement tooling | Raw logs and measurement helper |
+| `aidlc/**` | Markdown/JSON | AI-DLC workspace | Knowledge base, memory, intents |
+| `validate_components.py` | Python | Utility | Validates components YAML input |
 
-## Code Patterns Observed (from specs)
+## Code Patterns Observed (from source)
 
-The analyzed app followed these Swift patterns (documented, not present as code in this repo):
+The app follows these Swift patterns:
 
-- **Value objects & enums** in `Types/PostureTypes.swift` — 39 types total, 17 with business logic individually analyzed, 22 pure data types intentionally not individualized.
+- **Value objects & enums** in `Types/PostureTypes.swift` — 39 types total, 17 with business logic individually analyzed, 22 pure data types.
 - **`@MainActor` state machine** — `PostureSessionManager` serializes all state transitions; `setPhase` is the sole write path.
 - **Protocol seams** in Types — `VideoRotationConnection`, `DeviceRotationServiceProtocol`, `FaceFallbackGating` allow test fakes.
 - **Two-queue camera architecture** — `sessionQueue` (control) and `detectionQueue` (Vision inference) separated; `alwaysDiscardsLateVideoFrames = true`.
@@ -106,13 +78,13 @@ The analyzed app followed these Swift patterns (documented, not present as code 
 - **Timed condition gate** — fires once after `requiredDuration` of continuous condition, resets immediately on false.
 - **Settings via UserDefaults** — 4 persisted items with range validation and legacy-key migration.
 
-## Code Quality Indicators (from specs)
+## Code Quality Indicators
 
-- All spec articles carry `path:line` traceability to the original source (122 citations across 11 specs, 20 source files).
-- Reconciliation: 100 extracted rules, 100 captured, 0 not_accounted_for.
-- Every spec article has a `Verification` section stating inspection method and marking dynamic behaviors as `UNKNOWN[undecidable]`/`UNKNOWN[deferred]`.
-- Verification status is `verification: unverified` across all specs (independent Verify not yet performed).
+- 23 Swift source files in `NekozeFix/` across 5 layers; 34 XCTest files plus 1 test double in `NekozeFixTests/`.
+- Swift doc comments reference `.kiro/specs/*/design.md`, `docs/adr/`, and `CONTEXT.md`.
+- Build/test commands are documented in `README.md:28-40`; no lint or CI configuration is present.
+- 8 feature specs under `.kiro/specs/` and 26 ADRs under `docs/adr/`.
 
-## Left Out (per "What to Skip")
+## Left Out
 
-No AI-DLC install directories, build outputs, dependency folders, or IDE caches were opened. The repo contains no such folders at top level other than `.git/` (skipped). The `spec-extraction/` pipeline assets were read for context but the analyzed application source itself is **not present** in this repo (reference path only).
+No build outputs, dependency folders, or IDE caches are tracked. `.git/` is skipped. Measurement logs and reverse-engineering knowledge-base documents were read for context.

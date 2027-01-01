@@ -4,7 +4,7 @@
 
 NekozeFix is an iOS posture-correction application whose source was reverse-engineered into Markdown specifications in this repo. The app captures video from the front camera, runs Vision pose estimation on each frame, fuses device gravity from CoreMotion, judges slouch posture in a pure domain layer, and drives UI feedback plus an audio alert. All processing is on-device; there is no network, no backend, and no database.
 
-This repository itself contains only the reverse-engineered specifications (Markdown under `specs/`) and the extraction pipeline assets (under `spec-extraction/`). The original Swift application source lives outside this repo at `/Users/cabos/GitHub/nekoze-fix/NekozeFix` (reference only).
+This repository contains the iOS/iPadOS application source under `NekozeFix/` (23 Swift files), the XCTest suite under `NekozeFixTests/` (34 test files plus 1 test double), and the Xcode project `NekozeFix.xcodeproj` (scheme `NekozeFix`). Build and test commands are documented in `README.md:28-40`. Supporting docs live under `.kiro/` (steering, specs), `docs/adr/` (26 ADRs), and `CONTEXT.md`; the AI-DLC knowledge base is under `aidlc/`.
 
 ## Architectural Style
 
@@ -25,7 +25,7 @@ Domain (PostureAnalyzer, CalibrationLogic, TimedConditionGate)
 Types (PostureTypes.swift — protocols, value objects, enums)
 ```
 
-Each layer references only its direct lower layer; no skip-layer references. Domain does not reference Services (gravity is passed by value). This is a single iOS app, not microservices or serverless.
+Dependencies flow one-way downward, but a layer may reference any lower layer, not only the adjacent one. Session directly references Services, Domain, and Types (`PostureSessionManager`); UI references Session, Domain (`CalibrationView` reads `CalibrationLogic.requiredStableDuration`), and Types; Services references Types. Domain does not reference Services (gravity is passed by value). This is a single iOS app, not microservices or serverless.
 
 ### Mermaid: Layer dependency (top-to-bottom)
 
@@ -37,12 +37,16 @@ flowchart BT
     DOM["Domain Layer — PostureAnalyzer, CalibrationLogic, TimedConditionGate"]
     TYPES["Types Layer — PostureTypes (protocols, value objects, enums)"]
     UI --> SESS
+    UI --> DOM
+    UI --> TYPES
     SESS --> SVC
-    SVC --> DOM
+    SESS --> DOM
+    SESS --> TYPES
+    SVC --> TYPES
     DOM --> TYPES
 ```
 
-**Text fallback:** Dependency direction is UI → Session → Services → Domain → Types. Each layer calls only the layer directly below it.
+**Text fallback:** Dependency direction is UI → Session → Services → Domain → Types. Dependencies flow one-way downward, but a layer may reference any lower layer (for example Session references Services, Domain, and Types).
 
 ## Component Relationships
 
@@ -89,11 +93,11 @@ flowchart LR
 | Slouch = angle OR forward-protrusion distance (not AND) | Either indicator is sufficient to flag slouching | domain.md REQ-08 |
 | Locked ear-shoulder distance pair (no opposite-side substitution) | Avoids cross-contamination between left/right baseline differences (~8%) | domain.md REQ-09 |
 | 5.0s continuous slouch for alert fire; immediate stop on improvement | Prevents transient false alarms; responsive recovery | behavior.md flow 3 |
-| Dim screen to 0.0 and reduce inference/gravity frequency after 60s absence | Power saving during extended user absence | behavior.md flow 4 |
+| User-initiated dim to 0.0 brightness drops inference/gravity to 10fps/15Hz; 60s confirmed absence while dimmed advances to `dimmedAbsent` (10fps/10Hz) | Power saving during dimmed/extended absence | `DimPowerPolicy.swift:38-83`, `PostureSessionManager.swift:457-465, 495-509` |
 
 ## Improvement Opportunities
 
-- **No test suite exists** in this spec repo (and none was found in the analyzed source inventory). Dynamic validation of timing gates (5.0s slouch, 5.0s calibration, 60s absence) is marked `UNKNOWN[undecidable]`/`UNKNOWN[deferred]`.
-- **No build system, lint, or CI** in this repo — it is a Markdown specs repository; the original iOS app would use Xcode/SwiftPM but those files are excluded from scope.
+- **Tests exist but were not executed during extraction**: `NekozeFixTests/` contains 34 XCTest files (including `TimedConditionGateTests` and `CalibrationLogicTests`) plus 1 test double. Dynamic validation of timing gates (5.0s slouch, 5.0s calibration, 60s absence) was not run as part of the static analysis, so runtime results remain `UNKNOWN[undecidable]`/`UNKNOWN[deferred]`.
+- **Build is via Xcode**: `NekozeFix.xcodeproj` (scheme `NekozeFix`) with build/test commands in `README.md:28-40`; no lint or CI configuration is present in the repository.
 - **Quantitative SLA targets are undefined** (response time, availability, throughput) — marked `UNKNOWN[deferred]`.
 - **Edge cases around KVO delivery thread for DeviceRotationService, actual alert playback timing, and brightness behavior** are undecidable from static reading alone.

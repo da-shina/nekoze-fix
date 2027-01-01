@@ -7,9 +7,9 @@
 | System name | NekozeFix |
 | Type | iOS posture-correction / slouch-detection mobile app |
 | Primary purpose | Detect slouching posture via front camera + Vision + CoreMotion and alert the user with sound |
-| Repo role | Reverse-engineered specification repository (specs/docs only — no application code) |
-| Repo root | `/Users/cabos/GitHub/nekoze-fix/NekozeFix-spec/` |
-| Original app source (reference only, not in this repo) | `/Users/cabos/GitHub/nekoze-fix/NekozeFix` |
+| Repo role | iOS/iPadOS app repository (SwiftUI source, XCTest suite, Xcode project, Kiro specs/ADRs) |
+| Repo root | Repository root (`NekozeFix/`, `NekozeFixTests/`, `NekozeFix.xcodeproj/`, `.kiro/`, `docs/`) |
+| Build / test | `xcodebuild -project NekozeFix.xcodeproj -scheme NekozeFix ...`（手順は `README.md:28-40`） |
 | Analysis scope | 23 Swift source files (Assets.xcassets image/audio assets, Resources audio, Info.plist excluded) |
 | Specification purpose | Rebuild (implementation to completion) — not maintenance or evaluation |
 | Head commit (analysis cross-section) | 3190cf67f09663527085c52fc1d1a2a3be268fe0 |
@@ -25,8 +25,8 @@ Users develop poor posture (slouching / forward head posture) while working at a
 - **Posture analysis**: Domain layer resolves a reference vector (gravity → shoulder line → image vertical), selects the near side with hysteresis, and judges slouch via angle delta OR forward-protrusion ear-to-shoulder distance.
 - **Calibration**: 5.0-second stable accumulation with median±5° stability check and 1.0-second dropout tolerance to establish the user's baseline posture.
 - **Slouch alert**: 5.0 seconds of continuous slouch triggers a repeating `.caf` alert sound (AVAudioSession `.playback`, `.duckOthers`); stops immediately on improvement.
-- **Power management**: Screen dims to 0.0 brightness and inference/gravity frequencies drop (normal 15fps/30Hz → dimmed/dimmedAbsent 10fps/10Hz) after 60 seconds of absence.
-- **Session lifecycle**: 5 phases — awaitingPermission → calibrating → idle → monitoring (+ permissionDenied). Camera/audio start/stop on background/foreground transitions.
+- **Power management**: Tapping the dim button enters dim mode: screen dims to 0.0 brightness and inference/gravity frequencies drop from normal 15fps/30Hz to dimmed 10fps/15Hz. While dimmed, 60 seconds of confirmed absence advances `dimmed` → `dimmedAbsent` (10fps/10Hz); person detection returns to `dimmed`, and exiting dim restores normal.
+- **Session lifecycle**: 5 phases — `awaitingPermission` / `permissionDenied` / `calibrating` / `idle` / `monitoring`. `SessionSnapshot` starts in `idle`; `bootstrap()` moves to `calibrating`, `permissionDenied`, or `awaitingPermission`; calibration completion transitions directly from `calibrating` to `monitoring` (not via `idle`); stop/background moves to `idle`, and foreground resume restarts `monitoring` when monitoring is enabled and calibrated. Camera/audio start/stop on background/foreground transitions.
 - **User-configurable thresholds**: Slouch angle (1–20°, default 5.0°) and forward-protrusion distance (1–30%, default 8.0%) persisted via UserDefaults.
 
 ## Intended Users

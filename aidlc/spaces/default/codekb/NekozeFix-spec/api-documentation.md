@@ -11,7 +11,7 @@ The reverse-engineered specs document 15 external API contracts (API-01 … API-
 | # | Framework | Contract | Operations | Source location |
 |---|-----------|----------|------------|-----------------|
 | API-01 | AVFoundation | Camera authorization & `AVCaptureSession` lifecycle | `authorizationStatus`, `requestAccess`, `startRunning`, `stopRunning`, sample buffer delegate | CameraSessionManager.swift |
-| API-02 | AVFoundation | Session preset & pixel format | `sessionPreset = .vga640x480` (degrade to `.high`), `videoSettings = [kCVPixelFormatType_32BGRA]` | CameraSessionManager.swift:162-166, 202-204 |
+| API-02 | AVFoundation | Session preset & pixel format | `preferredPreset`: iPad は HD 対応時に `.hd1280x720` 優先、非 iPad または iPad で HD 非対応時は `.vga640x480` 優先（いずれも非対応時は `.high` に退行）、`videoSettings = [kCVPixelFormatType_32BGRA]` | CameraSessionManager.swift:162-179, 215-217, 234-237 |
 | API-03 | UIKit / AVFoundation | Preview layer & screen info | `AVCaptureVideoPreviewLayer(session:)`, `videoRotationAngle`, `UIScreen.main.brightness` | CameraPreviewView.swift:133-139 |
 | API-04 | CoreMotion | Device motion (gravity) | `CMMotionManager.startDeviceMotionUpdates(to:withHandler:)`, `deviceMotion?.gravity` | MotionService.swift:111-113 |
 | API-05 | CoreMotion | Motion update frequency control | 30Hz / 15Hz / 10Hz via `MotionUpdateFrequency` | MotionService.swift:102-107 |
@@ -40,7 +40,7 @@ The reverse-engineered specs document 15 external API contracts (API-01 … API-
 |-----------|------|----------|------------|--------|
 | `position` | `AVCaptureDevice.Position` | Yes | `.front` / `.back` | CameraSessionManager.swift:178-179 |
 | `videoSettings` | `[String: Any]` | Yes | `kCVPixelFormatType_32BGRA` | CameraSessionManager.swift:202-204 |
-| `sessionPreset` | `AVCaptureSession.Preset` | Yes | `.vga640x480` preferred, `.high` fallback | CameraSessionManager.swift:162-166 |
+| `sessionPreset` | `AVCaptureSession.Preset` | Yes | iPad は `.hd1280x720` 優先、非 iPad または iPad で HD 非対応時は `.vga640x480` 優先、いずれも非対応時は `.high` に退行 | CameraSessionManager.swift:167-179, 234-237 |
 | `slouchThresholdDegrees` | Double | Yes | 1.0–20.0, default 5.0 | SettingsStore.swift:76-85 |
 | `slouchDistanceThresholdPercent` | Double | Yes | 1.0–30.0, default 8.0 | SettingsStore.swift:89-98 |
 | `isMonitoringEnabled` | Bool | Yes | — | SettingsStore.swift:102-104 |
@@ -69,4 +69,4 @@ The reverse-engineered specs document 15 external API contracts (API-01 … API-
 
 ## Internal Layer Boundaries
 
-All internal calls flow downward only (Types ← Domain ← Services ← Session ← UI). No layer calls a layer more than one level below it. Domain never calls Services; gravity is passed by value.
+All internal calls flow downward only (Types ← Domain ← Services ← Session ← UI), but a layer may reference any lower layer, not only the adjacent one: Session directly references Services, Domain, and Types; UI references Session, Domain (`CalibrationView` reads `CalibrationLogic.requiredStableDuration`), and Types; Services references Types. Domain never calls Services; gravity is passed by value.

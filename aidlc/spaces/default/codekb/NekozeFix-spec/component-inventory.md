@@ -2,7 +2,7 @@
 
 ## Component List
 
-This inventory lists the components of the reverse-engineered iOS app as described in the specs (23 Swift source files organized into 5 layers). The source files themselves are **not present** in this spec repo; they live at `/Users/cabos/GitHub/nekoze-fix/NekozeFix` (reference only).
+This inventory lists the components of the NekozeFix iOS/iPadOS app (23 Swift source files organized into 5 layers). The source files live in `NekozeFix/` in this repository; file paths in the Component List are relative to `NekozeFix/`.
 
 ## NekozeFixApp
 
@@ -28,7 +28,7 @@ This inventory lists the components of the reverse-engineered iOS app as describ
 
 | Component | File | Layer | Responsibility | Depends On | Used By |
 |-----------|------|-------|----------------|------------|---------|
-| CameraSessionManager | Services/CameraSessionManager.swift | Services | `AVCaptureSession` lifecycle; camera permission; sample buffer delegate; two queues; VGA640x480 preset | AVFoundation, UIKit, Types | PostureSessionManager |
+| CameraSessionManager | Services/CameraSessionManager.swift | Services | `AVCaptureSession` lifecycle; camera permission; sample buffer delegate; two queues; iPad HD1280x720 / VGA640x480 preset selection | AVFoundation, UIKit, Types | PostureSessionManager |
 | PoseDetector | Services/PoseDetector.swift | Services | Vision body pose + face fallback 2-pass detection | Vision, QuartzCore, Types | PostureSessionManager |
 | MotionService | Services/MotionService.swift | Services | `@MainActor` gravity via background serial queue; hold rule (0.5s); 30/15/10 Hz | CoreMotion, Types | PostureSessionManager |
 | DeviceRotationService | Services/DeviceRotationService.swift | Services | `RotationCoordinator` + KVO preview/capture angles `@Published` on main | AVFoundation, Combine, Types | PostureSessionManager |
@@ -71,7 +71,7 @@ This inventory lists the components of the reverse-engineered iOS app as describ
 UI → Session → Services → Domain → Types
 ```
 
-Each layer references only the layer directly below it. Domain does not reference Services (gravity passed by value). UI is the topmost layer and is not called by any other layer.
+Dependencies flow one-way downward, but a layer may reference any lower layer rather than only the adjacent one: Session references Services, Domain, and Types (`PostureSessionManager`); UI references Session, Domain (`CalibrationView` reads `CalibrationLogic.requiredStableDuration`), and Types; Services references Types. Domain does not reference Services (gravity passed by value). UI is the topmost layer and is not called by any other layer.
 
 ## God Objects / Coupling Notes
 

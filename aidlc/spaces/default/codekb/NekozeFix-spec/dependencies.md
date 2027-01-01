@@ -2,7 +2,7 @@
 
 ## External Dependencies
 
-This repository (NekozeFix-spec) is a **Markdown specification repository** with no application code. It declares **zero external package dependencies**:
+This repository contains the iOS/iPadOS app source under `NekozeFix/` (23 Swift files) and tests under `NekozeFixTests/`, plus its documentation and specs. It declares **zero external package dependencies**; only Apple system frameworks are used. The following package manifests are absent:
 
 - No `Package.swift` (SwiftPM)
 - No `Podfile` (CocoaPods)
@@ -34,11 +34,12 @@ These are **system frameworks**, not external dependencies requiring a package m
 
 ## Internal (Cross-Package / Cross-Layer) Dependencies
 
-Within the analyzed app, dependencies follow the strict one-way layered direction. Each layer depends only on the layer directly below it:
+Within the app, dependencies follow a one-way downward direction (UI → Session → Services → Domain → Types), but a layer may reference any lower layer rather than only the adjacent one (for example Session depends on Services, Domain, and Types):
 
 | From (layer) | To (layer) | Mechanism | Examples |
 |--------------|------------|-----------|----------|
 | UI | Session | `@EnvironmentObject` references | RootView, MonitorView, CalibrationView read `PostureSessionManager` / `SettingsStore` |
+| UI | Domain | Direct static constant reference | `CalibrationView` reads `CalibrationLogic.requiredStableDuration` |
 | Session | Services | Direct service instances | `cameraManager`, `poseDetector`, `motionService`, `rotationService`, `alertPlayer` |
 | Session | Domain | Direct domain calls | `PostureAnalyzer.analyze`, `CalibrationLogic.ingest`, `TimedConditionGate.tick` |
 | Session | Types | Value objects & enums | `SessionPhase`, `SessionSnapshot`, `CalibrationProgress` |
@@ -47,9 +48,9 @@ Within the analyzed app, dependencies follow the strict one-way layered directio
 | UI | Types | Protocols + value objects | `DeviceRotationServiceProtocol`, `SessionSnapshot` |
 | Types | (none) | — | Types is the leaf; depends on no other layer |
 
-### Skip-layer violations
+### Non-adjacent downward dependencies
 
-None observed. The specs explicitly state (ARCH-06, NFR-03) that Domain does not reference Services (gravity is passed by value), and no layer calls more than one level below it.
+Non-adjacent downward references are part of the current design: Session depends directly on Services, Domain, and Types; UI depends directly on Session, Domain, and Types; Services depends directly on Types. No upward references or cycles were observed. The specs state (ARCH-06, NFR-03) that Domain does not reference Services (gravity is passed by value).
 
 ## Dependency Count Summary
 
@@ -58,7 +59,7 @@ None observed. The specs explicitly state (ARCH-06, NFR-03) that Domain does not
 | External package dependencies | 0 |
 | Apple system frameworks | 8 |
 | Internal layers | 5 |
-| Internal layer dependencies (adjacent only) | 4 (UI→Session, Session→Services, Services→Domain, Domain→Types) |
+| Internal layer dependency pairs (any lower layer) | 8 (UI→Session, UI→Domain, UI→Types, Session→Services, Session→Domain, Session→Types, Services→Types, Domain→Types) |
 | Protocol seams in Types | 3 |
 
 ## Dependency Risk Notes

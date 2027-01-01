@@ -1,6 +1,6 @@
 # Technology Stack — NekozeFix
 
-## Analyzed Application Stack (reverse-engineered, source not in this repo)
+## Application Stack (`NekozeFix/` source in this repo)
 
 | Layer | Technology | Version | Purpose | Source evidence |
 |-------|-----------|---------|---------|-----------------|
@@ -16,13 +16,13 @@
 | Persistence | Foundation (UserDefaults) | iOS | 4 settings keys | api.md API-10, data.md §9 |
 | Concurrency | Swift concurrency / GCD | iOS | `@MainActor`, `DispatchQueue`, `OperationQueue`, `NSLock`, `Task { @MainActor }` | overview.md §6, behavior.md |
 
-## Build / Tooling (NOT present in this repo)
+## Build / Tooling
 
-This repository is a Markdown specification repository. It contains **no** application code, **no** `Package.swift`, **no** `.xcodeproj`/`.xcworkspace`, **no** `Podfile`, **no** `Cartfile`, **no** `Makefile`, and **no** `build.yml`. Consequently:
+This repository contains the iOS/iPadOS app source under `NekozeFix/`, the XCTest suite under `NekozeFixTests/`, and the Xcode project `NekozeFix.xcodeproj` (scheme `NekozeFix`). Build and test commands are documented in `README.md:28-40` (`xcodebuild -project NekozeFix.xcodeproj -scheme NekozeFix ... build` / `test`). There is no `Package.swift`, `Podfile`, `Cartfile`, `Makefile`, or `build.yml` in the repo.
 
-- **Build system**: None in this repo. The original iOS app would be built with Xcode / SwiftPM (not in scope).
-- **Package manager**: None declared in this repo.
-- **Dependency versions**: None declared in this repo (the 8 iOS frameworks are system frameworks, not external dependencies).
+- **Build system**: Xcode (`NekozeFix.xcodeproj`); no SwiftPM manifest.
+- **Package manager**: None declared (Apple system frameworks only).
+- **Dependency versions**: None pinned; system frameworks ship with the iOS SDK (deployment target iOS 17.0).
 
 ## Frameworks & Libraries Summary
 
@@ -37,15 +37,16 @@ This repository is a Markdown specification repository. It contains **no** appli
 | Combine | System framework | `@Published` change notification |
 | Foundation | System framework | `UserDefaults`, `Date`, `DispatchQueue`, `NSLock` |
 
-## Repo-Level Tooling (this spec repo)
+## Repo-Level Tooling
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Build system | Absent | Markdown docs repo; nothing to build |
-| Linter | Absent | No source to lint |
-| Test framework | Absent | No tests in repo |
-| CI config | Absent | No CI files |
-| Formatters | Absent | No code to format |
+| Build system | Present | `NekozeFix.xcodeproj`; build command in `README.md:28-40` |
+| Linter | Absent | No `.swiftlint.yml` / lint config observed |
+| Test framework | Present | XCTest; `NekozeFixTests/` (34 test files + 1 test double); `README.md` test command |
+| CI config | Absent | No CI workflow files observed |
+| Formatters | Absent | No `.swift-format` / formatter config observed |
+| Project docs | Present | `README.md`, `CONTEXT.md`, `.kiro/steering/`, `.kiro/specs/`, `docs/adr/` |
 
 ## Version Constraints / Assumptions
 

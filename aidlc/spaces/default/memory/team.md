@@ -11,7 +11,7 @@
 
 - **Integration branch**: main
 - ブランチ命名: `feature/*`、`fix/*`、`refactor/*` など、既存の git 履歴の慣例を維持
-- コミットメッセージは従来型コミット（`fix/`、`feat/`、`refactor/`、`docs/`、`test/`）に日本語の説明を添える
+- コミットメッセージは Conventional Commits 形式 `<type>(<feature>): <要約>` に統一する（type は `feat` / `fix` / `docs` / `refactor` / `revert` / `wip`、feature は spec 名、要約は日本語）。詳細は `.kiro/steering/structure.md` の Commit Convention に従う
 - マージはスクワッシュまたは通常マージをケースバイケースで選択し、`main` 上に線形ヒストリーを維持
 - ホットフィックスは `main` から切り出し、expedited レビューを経て `main` へ戻す
 

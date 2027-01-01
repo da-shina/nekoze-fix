@@ -68,7 +68,7 @@
 
 - ALWAYS すべての処理を端末内で実行する；ネットワーク、サーバー、データベースを持たない（ビジネス制約） (affirmed 2026-12-14)
 
-- ALWAYS 従来型コミットのプレフィックス（`fix/`、`feat/`、`refactor/`、`docs/`、`test/`）と日本語の説明を使用する（チーム慣例） (affirmed 2026-12-14)
+- ALWAYS コミットメッセージは `<type>(<feature>): <要約>` 形式（type: `feat` / `fix` / `docs` / `refactor` / `revert` / `wip`、feature: spec 名、要約: 日本語）を使用し、`.kiro/steering/structure.md` の Commit Convention に従う（チーム慣例） (affirmed 2026-12-14)
 
 - ALWAYS ドメイン層を純粋に保ち、Services への参照を行わない（重力は値渡しとする） (affirmed 2026-12-14)
 
