@@ -1,0 +1,27 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u-types",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9"
+  ],
+  "coverage": [
+    { "id": "NFR1", "status": "N/A", "target": "no runtime execution in this Unit" },
+    { "id": "NFR2", "status": "N/A", "target": "no SDK version selection in this Unit" },
+    { "id": "NFR3", "status": "N/A", "target": "no camera API usage in this Unit" },
+    { "id": "NFR4", "status": "N/A", "target": "no pose detection in this Unit" },
+    { "id": "NFR5", "status": "N/A", "target": "no test execution in this Unit" },
+    { "id": "NFR6", "status": "N/A", "target": "no test framework in this Unit" },
+    { "id": "NFR7", "status": "OK", "target": "SEC1.1, SEC1.2" },
+    { "id": "NFR8", "status": "N/A", "target": "no commits in this Unit" },
+    { "id": "NFR9", "status": "N/A", "target": "no branch selection in this Unit" }
+  ],
+  "reverse": []
+}
