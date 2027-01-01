@@ -1,5 +1,7 @@
 package com.nekozefix.session
 
+import com.nekozefix.types.CameraPosition
+
 /// 設定ストレージの抽象。SharedPreferences とテスト用実装を隠蔽する。
 interface SettingsStorage {
 
@@ -55,7 +57,7 @@ class SettingsStore(private val storage: SettingsStorage) {
         const val DEFAULT_SLOUCH_THRESHOLD_DEGREES = 5.0f
         const val DEFAULT_SLOUCH_DISTANCE_THRESHOLD_PERCENT = 8.0f
         const val DEFAULT_IS_MONITORING_ENABLED = false
-        const val DEFAULT_CAMERA_POSITION = "front"
+        const val DEFAULT_CAMERA_POSITION = CameraPosition.FRONT
 
         val MIN_SLOUCH_THRESHOLD_DEGREES = 1.0f
         val MAX_SLOUCH_THRESHOLD_DEGREES = 20.0f
@@ -86,10 +88,13 @@ class SettingsStore(private val storage: SettingsStorage) {
             storage.putBoolean(KEY_IS_MONITORING_ENABLED, value)
         }
 
-    /** カメラ位置（"front" / "back"）。 */
-    var cameraPosition: String
-        get() = storage.getString(KEY_CAMERA_POSITION, DEFAULT_CAMERA_POSITION) ?: DEFAULT_CAMERA_POSITION
+    /** カメラ位置（CameraPosition.FRONT / CameraPosition.BACK）。 */
+    var cameraPosition: CameraPosition
+        get() {
+            val stored = storage.getString(KEY_CAMERA_POSITION, DEFAULT_CAMERA_POSITION.value) ?: DEFAULT_CAMERA_POSITION.value
+            return CameraPosition.values().firstOrNull { it.value == stored } ?: DEFAULT_CAMERA_POSITION
+        }
         set(value) {
-            storage.putString(KEY_CAMERA_POSITION, value)
+            storage.putString(KEY_CAMERA_POSITION, value.value)
         }
 }
