@@ -4,6 +4,8 @@
 
 - Date: 2026-12-14
 - Commit: 3190cf67f09663527085c52fc1d1a2a3be268fe0
+- Source repository: iOS NekozeFix app repository (SwiftUI source, analyzed externally; cross-referenced in `business-overview.md` as analysis cross-section commit)
+- Note: `specs/` and `spec-extraction/` paths referenced in this file belong to the source analysis repository, not this port repository. Analysis results were reverse-engineered into Markdown under `aidlc/spaces/default/codekb/NekozeFix-spec/`.
 
 ## Scope of Analysis
 

@@ -12,12 +12,12 @@
 - **Integration branch**: main
 - ブランチ命名: `feature/*`、`fix/*`、`refactor/*` など、既存の git 履歴の慣例を維持
 - コミットメッセージは Conventional Commits 形式 `<type>(<feature>): <要約>` に統一する（type は `feat` / `fix` / `docs` / `refactor` / `revert` / `wip`、feature は spec 名、要約は日本語）。詳細は `.kiro/steering/structure.md` の Commit Convention に従う
-- マージはスクワッシュまたは通常マージをケースバイケースで選択し、`main` 上に線形ヒストリーを維持
+- マージはスクワッシュまたはリベースを用いて `main` 上に線形ヒストリーを維持。通常のマージコミットを作成するマージは選択肢から除外
 - ホットフィックスは `main` から切り出し、expedited レビューを経て `main` へ戻す
 
 ## Walking Skeleton
 
-ウォーキングスケルトンは、Android 移植における最小の統合済みスライス（Types → Domain → Services → Session → UI が一貫して動作する一端）とする。全パーツ単位のステージ（コード生成を含む）を通し、意図に記録された Construction Verification Command でエンドツーエンドを検証した上で、人間のスケルトンチェックポイント承認を必要とする。
+ウォーキングスケルトンは、Android 移植における最小の統合済みスライス（Types → Domain → Services → Session → UI が一貫して動作する一端）とする。org.md の skeleton 設定が off の場合、または Unit DAG がない場合はスケルトンのチェックポイントを省略する。それ以外の場合、全パーツ単位のステージ（コード生成を含む）を通し、意図に記録された Construction Verification Command でエンドツーエンドを検証した上で、人間のスケルトンチェックポイント承認を必要とする。
 
 - スケルトンは本プロジェクトのリアルなエンドツーエンド結果を示すものでなければならない
 - スケルトン承認後、Construction の自律性・ゲート方針を決定する
@@ -43,9 +43,9 @@
 
 ## Code Style
 
-- 言語: Kotlin（Android 移植に合わせ、Swift のスタイルをそのまま持ち込まず Kotlin イディオムに従う）
-- フォーマッタ: ktlint / Google Java Format に準ずる
-- リンター: detekt（CI 前に実行し失敗時はブロック）
+- 言語: Kotlin（Android 移植インテント ios-android-port に限り、Swift のスタイルを持ち込まず Kotlin イディオムに従う。iOS 向けインテントではこの指定は適用されない）
+- フォーマッタ: ktlint / Google Java Format に準ずる（Android 移植インテント ios-android-port に限り適用。iOS 向けインテントでは適用されない）
+- リンター: detekt（CI 前に実行し失敗時はブロック。Android 移植インテント ios-android-port に限り適用。iOS 向けインテントでは適用されない）
 - 命名規則: camelCase（Kotlin イディオム）
 - シークレットはハードコードせず、環境変数またはシークレットマネージャを使用
 ## Forbidden

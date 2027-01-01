@@ -8,7 +8,7 @@ This repository contains the iOS/iPadOS application source under `NekozeFix/` (2
 
 ## Architectural Style
 
-**Layered monolith with strict one-way dependency.** The code is organized into 5 layers with dependency flowing only downward:
+**Layered monolith with mostly one-way dependency.** The code is organized into 5 layers with dependency flowing primarily downward. Domain references Types (value objects/enums), and Types' SessionSnapshot holds Domain's TimedConditionGate for generation, so there is a minor type-level circular reference at the Types/Domain boundary:
 
 ```
 UI (RootView, SplashView, PermissionView, CalibrationView, MonitorView,
@@ -87,7 +87,7 @@ flowchart LR
 
 | Decision | Rationale | Source |
 |----------|-----------|--------|
-| One-way layered dependency (Types → Domain → Services → Session → UI) | Keeps domain pure and testable; Domain never touches Services (gravity passed by value) | overview.md §4.1 |
+| One-way layered dependency (Types → Domain → Services → Session → UI) | Keeps domain pure and testable; Domain never touches Services (gravity passed by value) | `aidlc/spaces/default/codekb/NekozeFix-spec/business-overview.md` §System Identity |
 | `@MainActor` session manager with `NSLock` protected MainHopGate | Serializes all state updates on the main thread; prevents deadlock / duplicate hand-off slots | behavior.md flow 1 |
 | Reference vector resolved in 3 fixed stages: gravity → shoulderLine → imageVertical | Deterministic posture baseline under varying device orientation | domain.md ARCH-12 |
 | Slouch = angle OR forward-protrusion distance (not AND) | Either indicator is sufficient to flag slouching | domain.md REQ-08 |

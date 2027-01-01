@@ -14,7 +14,7 @@ This inventory lists the components of the NekozeFix iOS/iPadOS app (23 Swift so
 
 | Component | File | Layer | Responsibility | Depends On | Used By |
 |-----------|------|-------|----------------|------------|---------|
-| PostureTypes | Types/PostureTypes.swift | Types | 39 types: protocols, value objects, enums (SessionPhase, CalibrationProgress, SessionSnapshot, Keypoint, PoseFrame, CameraPosition, CameraAuthorization, DetectionPresence, PostureVerdict, DisplayedPosture, MotionUpdateFrequency, ReferenceVector, etc.) | None (leaf layer) | All layers (UI, Session, Services, Domain) |
+| PostureTypes | Types/PostureTypes.swift | Types | 39 types: protocols, value objects, enums (SessionPhase, CalibrationProgress, SessionSnapshot, Keypoint, PoseFrame, CameraPosition, CameraAuthorization, DetectionPresence, PostureVerdict, DisplayedPosture, MotionUpdateFrequency, ReferenceVector, etc.) | Types: none (leaf); Domain: SessionSnapshot holds TimedConditionGate (minor type-level circular reference) | All layers (UI, Session, Services, Domain) |
 
 ## Domain
 

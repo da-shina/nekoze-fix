@@ -56,7 +56,7 @@ The reverse-engineered specs document 15 external API contracts (API-01 … API-
 | Camera device | `AVCaptureDevice` unavailable | Throws `CameraError.cameraNotAvailable` (CameraSessionManager.swift:178-179) |
 | Camera permission | `.denied` / `.restricted` | Treated as denied; `permissionDenied` phase; retry / open Settings |
 | CoreMotion | `isDeviceMotionAvailable == false` | Gravity nil persists; simulator / unsupported device |
-| Vision | No posture observation | Face fallback via `VNDetectFaceRectanglesRequest` |
+| Vision | No posture observation | Face fallback via `VNDetectFaceRectanglesRequest`. During prolonged absence, face detection is throttled: if less than 5 seconds have passed since the last face detection, `PoseDetector` skips face detection and returns `.absent`. |
 | Audio file | `.caf` not found | Console output only; app continues |
 | Brightness | `UIScreen.main.brightness = 0.0` | Set on dim, restored on exit (actual device behavior undecidable statically) |
 
