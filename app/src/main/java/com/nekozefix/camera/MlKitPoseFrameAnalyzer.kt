@@ -1,8 +1,10 @@
 package com.nekozefix.camera
 
 import android.os.SystemClock
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import androidx.annotation.OptIn
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseLandmark
@@ -26,6 +28,7 @@ class MlKitPoseFrameAnalyzer(
         .build()
     private val detector = PoseDetection.getClient(options)
 
+    @OptIn(ExperimentalGetImage::class)
     override fun analyze(proxy: ImageProxy) {
         val mediaImage = proxy.image
         if (mediaImage == null) {
