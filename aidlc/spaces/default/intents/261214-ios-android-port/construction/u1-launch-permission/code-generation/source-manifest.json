@@ -1,0 +1,17 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-launch-permission",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/nekozefix/ui/RootView.kt" },
+    { "path": "src/main/java/com/nekozefix/ui/SplashView.kt" },
+    { "path": "src/main/java/com/nekozefix/ui/PermissionView.kt" },
+    { "path": "src/main/java/com/nekozefix/session/PostureSessionManager.kt" },
+    { "path": "src/main/java/com/nekozefix/camera/CameraPermissionManager.kt" },
+    { "path": "src/main/java/com/nekozefix/domain/PostureAnalyzer.kt" },
+    { "path": "src/test/java/com/nekozefix/ui/RootViewTest.kt" },
+    { "path": "src/test/java/com/nekozefix/ui/SplashViewTest.kt" },
+    { "path": "src/test/java/com/nekozefix/ui/PermissionViewTest.kt" },
+    { "path": "src/test/java/com/nekozefix/domain/PostureAnalyzerTest.kt" }
+  ]
+}

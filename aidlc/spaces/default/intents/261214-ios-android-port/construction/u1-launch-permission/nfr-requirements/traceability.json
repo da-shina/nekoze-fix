@@ -1,0 +1,26 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u1-launch-permission",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9"
+  ],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "SEC1.1, SEC1.2" },
+    { "id": "NFR2", "status": "OK", "target": "Android SDK minSdk 26 / targetSdk 34 (tech-stack-decisions.md)" },
+    { "id": "NFR3", "status": "OK", "target": "CameraX (tech-stack-decisions.md)" },
+    { "id": "NFR4", "status": "OK", "target": "ML Kit via CameraX MLKit integration (tech-stack-decisions.md)" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.1 (performance-requirements.md)" },
+    { "id": "NFR6", "status": "OK", "target": "JUnit 5 unit tests only (tech-stack-decisions.md)" },
+    { "id": "NFR7", "status": "OK", "target": "Kotlin idiom, ktlint/detekt, camelCase, no hardcoded secrets (tech-stack-decisions.md)" },
+    { "id": "NFR8", "status": "OK", "target": "Conventional commit prefixes with Japanese description (tech-stack-decisions.md)" },
+    { "id": "NFR9", "status": "OK", "target": "Integration branch main, trunk-based GitHub Flow (tech-stack-decisions.md)" }
+  ]
+}

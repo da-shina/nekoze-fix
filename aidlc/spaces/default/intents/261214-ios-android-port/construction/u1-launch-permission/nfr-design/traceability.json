@@ -1,0 +1,14 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-launch-permission",
+  "upstream_ids": [
+    "NFR5.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "performance-design.md — Performance Budgets table (test suite execution < 60s)"
+    }
+  ]
+}
