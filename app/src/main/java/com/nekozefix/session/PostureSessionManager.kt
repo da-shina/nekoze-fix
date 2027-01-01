@@ -80,7 +80,8 @@ class PostureSessionManager : SessionController {
                 Result.success(Unit)
             }
             PostureEvent.SlouchDetected -> {
-                monitoringFlag = true
+                // SlouchDetected は純粋なイベント通知（spec: C-05 via AlertPlayer）。
+                // セッションフラグへの副作用は持たせない。
                 Result.success(Unit)
             }
             PostureEvent.SlouchCleared -> {
