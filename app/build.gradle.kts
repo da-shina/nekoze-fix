@@ -6,13 +6,13 @@ plugins {
     android {
     namespace = "com.nekozefix"
         compileSdk {
-            version = release(37)
+            version = release(34)
         }
 
         defaultConfig {
       applicationId = "com.nekozefix"
     minSdk = 26
-    targetSdk = 37
+    targetSdk = 34
     versionCode = 1
     versionName = "1.0"
 
@@ -50,7 +50,6 @@ plugins {
       implementation(libs.camerax.lifecycle)
       implementation(libs.camerax.view)
       implementation(libs.mlkit.pose.detection)
-      implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
       implementation(libs.androidx.compose.ui)
       implementation(libs.androidx.compose.ui.graphics)
       implementation(libs.androidx.compose.ui.tooling)
