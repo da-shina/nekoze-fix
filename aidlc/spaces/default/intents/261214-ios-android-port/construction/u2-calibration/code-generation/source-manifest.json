@@ -1,0 +1,15 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-calibration",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/nekozefix/calibration/CalibrationLogic.kt" },
+    { "path": "src/main/java/com/nekozefix/calibration/TimedConditionGate.kt" },
+    { "path": "src/main/java/com/nekozefix/calibration/CalibrationView.kt" },
+    { "path": "src/main/java/com/nekozefix/session/CalibrationResult.kt" },
+    { "path": "src/main/java/com/nekozefix/session/CalibrationListener.kt" },
+    { "path": "src/test/java/com/nekozefix/calibration/CalibrationLogicTest.kt" },
+    { "path": "src/test/java/com/nekozefix/calibration/TimedConditionGateTest.kt" },
+    { "path": "src/test/java/com/nekozefix/calibration/CalibrationViewTest.kt" }
+  ]
+}
