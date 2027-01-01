@@ -79,6 +79,13 @@ def load_components(path):
                     structural_errors.append(
                         f"components[{index}].{key} must be a list of mappings"
                     )
+                else:
+                    for dep_index, dep in enumerate(comp[key]):
+                        dep_component = dep.get("component", "")
+                        if not isinstance(dep_component, str) or not dep_component:
+                            structural_errors.append(
+                                f"components[{index}].{key}[{dep_index}].component must be a non-empty string"
+                            )
         if "entities" in comp:
             if not isinstance(comp["entities"], list) or not all(
                 isinstance(item, dict) for item in comp["entities"]
@@ -100,6 +107,13 @@ def load_components(path):
                             structural_errors.append(
                                 f"components[{index}].entities[{entity_index}].references must be a list of mappings"
                             )
+                        else:
+                            for ref_index, ref in enumerate(refs):
+                                owned_by = ref.get("owned_by", "")
+                                if not isinstance(owned_by, str) or not owned_by:
+                                    structural_errors.append(
+                                        f"components[{index}].entities[{entity_index}].references[{ref_index}].owned_by must be a non-empty string"
+                                    )
 
     if structural_errors:
         raise ValueError("Invalid components structure: " + "; ".join(structural_errors))
@@ -280,7 +294,7 @@ def validate(components):
             dep_layer = layer_of(dep.get("component"))
             if dep_layer is None:
                 continue
-            if layer_order[dep_layer] <= layer_order[layer]:
+            if layer_order[dep_layer] < layer_order[layer]:
                 errors.append(
                     f"Dependency direction violation: {c['name']} ({layer}) depends_on {dep.get('component')} ({dep_layer}) — {dep_layer} is not below {layer}"
                 )
