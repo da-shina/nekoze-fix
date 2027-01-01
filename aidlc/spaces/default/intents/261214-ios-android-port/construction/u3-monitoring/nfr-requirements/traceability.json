@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-monitoring",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.1, NFR1.2, NFR7.1, NFR7.2" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.1, NFR2.2, NFR2.5" },
+    { "id": "NFR3", "status": "OK", "target": "NFR2.2, NFR2.5" },
+    { "id": "NFR4", "status": "OK", "target": "NFR2.2, NFR2.3, NFR2.4" },
+    { "id": "NFR5", "status": "N/A", "target": "test-after and coverage are verified in Build and Test stage, not an NFR artifact" },
+    { "id": "NFR6", "status": "N/A", "target": "test framework decision recorded in tech-stack-decisions.md" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.1, NFR7.2" },
+    { "id": "NFR8", "status": "N/A", "target": "commit convention is enforced at CI, not a unit-level NFR artifact" },
+    { "id": "NFR9", "status": "N/A", "target": "integration branch is repo-level policy, not a unit-level NFR artifact" }
+  ],
+  "reverse": []
+}
