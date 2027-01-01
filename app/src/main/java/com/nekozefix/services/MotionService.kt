@@ -17,13 +17,13 @@ class MotionService {
 
     /** 重力取得を開始する。 */
     fun start() {
-        // 実機では CMMotionManager でデバイスモーション取得を開始する。
+        // 実機では Android SensorManager (TYPE_GRAVITY) で重力取得を開始する。
         // 本スケルトンでは頻度設定のみを保持し、重力値は外部から供給される。
     }
 
     /** 重力取得を停止する。 */
     fun stop() {
-        // 実機では CMMotionManager の更新を停止する。
+        // 実機では Android SensorManager のリスナー登録を解除する。
     }
 
     /** 重力取得頻度を変更する。動作中は即時反映、停止中は次回開始から反映する。 */
