@@ -81,11 +81,14 @@ Target customer: external customers — current iOS nekozefix users who want an 
 ## Out of Scope (MVP Version 1.0)
 
 - Threshold-adjustment sliders (deferred to post-MVP). [scope]
-- Dim-power mode (deferred to post-MVP). [scope]
 - Front/back camera switching (deferred to post-MVP). [scope]
-- Settings persistence (deferred to post-MVP). [scope]
 - Metrics logging (deferred to post-MVP). [scope]
 - Landscape orientation (portrait-only for MVP). [scope]
+
+## In Scope (MVP Version 1.0 — added per implementation)
+
+- Dim-power mode (DimPowerPolicy): 省電力段階遷移ポリシー (通常・暗転・長時間不在の3値)。不在しきい値 60秒。
+- Settings persistence (SettingsStore): 猫背閾値・前出し距離閾値・監視フラグ・カメラ位置の SharedPreferences 永続化。
 
 ## Open Questions
 
