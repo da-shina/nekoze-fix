@@ -1,0 +1,20 @@
+{
+  "stage": "functional-design",
+  "unit": "u-types",
+  "upstream_ids": [],
+  "coverage": [],
+  "reverse": [
+    { "id": "BR1.1", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.2", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.3", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.4", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.5", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.6", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.7", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.8", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.9", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.10", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.11", "status": "N/A", "target": "technical validation rule" },
+    { "id": "BR1.12", "status": "N/A", "target": "technical validation rule" }
+  ]
+}
