@@ -1,5 +1,6 @@
 package com.nekozefix.session
 
+import com.nekozefix.types.CameraPosition
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -45,7 +46,7 @@ class SettingsStoreTest {
         assertEquals(5.0f, store.slouchThresholdDegrees)
         assertEquals(8.0f, store.slouchDistanceThresholdPercent)
         assertEquals(false, store.isMonitoringEnabled)
-        assertEquals("front", store.cameraPosition)
+        assertEquals(CameraPosition.FRONT, store.cameraPosition)
     }
 
     @Test
@@ -80,7 +81,7 @@ class SettingsStoreTest {
         store.isMonitoringEnabled = true
         assertEquals(true, store.isMonitoringEnabled)
 
-        store.cameraPosition = "back"
-        assertEquals("back", store.cameraPosition)
+        store.cameraPosition = CameraPosition.BACK
+        assertEquals(CameraPosition.BACK, store.cameraPosition)
     }
 }
