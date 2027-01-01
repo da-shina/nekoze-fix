@@ -11,8 +11,8 @@ import com.nekozefix.types.ReferenceVector
 /// 近傍側選択 → 肩-耳角度 → 前方突出距離 → 評価 の順に判定する。
 class PostureAnalyzer {
 
-    /** 肩-耳角度の閾値（度）。これ未満を「良好」、以上を「猫背」と判定する。 */
-    private val shoulderEarAngleThresholdDegrees = 20.0
+    /** 肩-耳角度の閾値（度）。CONTEXT.md のデフォルト値 5.0 度。1.0〜20.0 度の範囲。 */
+    private val shoulderEarAngleThresholdDegrees = 5.0
 
     /** 前方突出距離の閾値（正規化座標単位）。これ以上を「猫背」と判定する。 */
     private val forwardProtrusionThreshold = 15.0f
