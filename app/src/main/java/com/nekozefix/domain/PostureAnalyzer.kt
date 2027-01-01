@@ -46,7 +46,7 @@ class PostureAnalyzer {
     }
 
     /** 検出キーポイントから近傍側（左/右）を選択する。 */
-    private fun selectNearSide(keypoints: List<Keypoint>): NearSide {
+    fun selectNearSide(keypoints: List<Keypoint>): NearSide {
         val shoulder = { id: Int -> keypoints.firstOrNull { it.id == id } }
         val ear = { id: Int -> keypoints.firstOrNull { it.id == id } }
 
@@ -66,7 +66,7 @@ class PostureAnalyzer {
     }
 
     /** 肩から耳へのベクトルと垂直基準のなす角（度）を返す。 */
-    private fun shoulderEarAngle(shoulder: Keypoint?, ear: Keypoint?): Float {
+    fun shoulderEarAngle(shoulder: Keypoint?, ear: Keypoint?): Float {
         if (shoulder == null || ear == null) return 0.0f
         val dx = ear.x - shoulder.x
         val dy = ear.y - shoulder.y
@@ -74,7 +74,7 @@ class PostureAnalyzer {
     }
 
     /** 耳が肩から前方へ突出する距離を返す（正規化座標単位）。 */
-    private fun forwardProtrusionDistance(shoulder: Keypoint?, ear: Keypoint?): Float {
+    fun forwardProtrusionDistance(shoulder: Keypoint?, ear: Keypoint?): Float {
         if (shoulder == null || ear == null) return 0.0f
         return Math.abs(ear.x - shoulder.x)
     }
@@ -89,7 +89,7 @@ class PostureAnalyzer {
     }
 
     /** 近傍側の肩・耳キーポイント。 */
-    private data class NearSide(
+    data class NearSide(
         val shoulder: Keypoint?,
         val ear: Keypoint?
     )
