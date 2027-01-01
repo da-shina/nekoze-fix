@@ -91,22 +91,13 @@ class PoseFrameRouter(
         // 耳欠測：どちらの耳も信頼できない場合（人物は検出されている前提）
         val earMissing = personDetected && leftEar == null && rightEar == null
 
-        // 近側選択（leftShoulder が存在し右肩より左(画像上)に無ければ左側、それ以外は右側）
-        val nearSide = if (
-            leftShoulder != null && (rightShoulder == null || leftShoulder.x <= rightShoulder.x)
-        ) {
-            leftShoulder to leftEar
-        } else if (rightShoulder != null) {
-            rightShoulder to rightEar
-        } else {
-            null
-        }
+        // 近側選択は PostureAnalyzer に委譲（重複防止）
+        val nearSide = analyzer.selectNearSide(frame.keypoints)
+        val nearShoulder = nearSide.shoulder
+        val nearEar = nearSide.ear
 
-        val nearShoulder = nearSide?.first
-        val nearEar = nearSide?.second
-
-        // 角度算出は Domain と同一の近側選択＋atan2(dx, -dy) ロジックを再利用（重複防止）
-        val angleDegrees = nearSideEarShoulderAngleDegrees(frame) ?: 0.0f
+        // 角度算出は PostureAnalyzer に委譲（重複防止）
+        val angleDegrees = analyzer.shoulderEarAngle(nearShoulder, nearEar)
 
         val distance = if (nearShoulder != null && nearEar != null) {
             abs(nearShoulder.x - nearEar.x)
@@ -153,30 +144,6 @@ class PoseFrameRouter(
     /** 信頼度閾値以上のキーポイントのみ返す。 */
     private fun trustedKeypoint(frame: PoseFrame, id: Int): Keypoint? =
         frame.keypoints.firstOrNull { it.id == id && it.confidence >= KEYPOINT_CONFIDENCE_THRESHOLD }
-
-    /**
-     * [PostureAnalyzer] と同じ近側選択で肩-耳角度(度)を算出する。
-     * 左肩が存在し右肩より左(画像上)に無ければ左側、それ以外は右側を選ぶ。
-     */
-    private fun nearSideEarShoulderAngleDegrees(frame: PoseFrame): Float? {
-        val leftShoulder = frame.keypoints.firstOrNull { it.id == LEFT_SHOULDER_ID }
-        val rightShoulder = frame.keypoints.firstOrNull { it.id == RIGHT_SHOULDER_ID }
-
-        val (shoulder, earId) = if (
-            leftShoulder != null && (rightShoulder == null || leftShoulder.x <= rightShoulder.x)
-        ) {
-            leftShoulder to LEFT_EAR_ID
-        } else if (rightShoulder != null) {
-            rightShoulder to RIGHT_EAR_ID
-        } else {
-            return null
-        }
-
-        val ear = frame.keypoints.firstOrNull { it.id == earId } ?: return null
-        val dx = ear.x - shoulder.x
-        val dy = ear.y - shoulder.y
-        return abs(Math.toDegrees(Math.atan2(dx.toDouble(), -dy.toDouble()))).toFloat()
-    }
 
     private companion object {
         const val LEFT_SHOULDER_ID = 11
