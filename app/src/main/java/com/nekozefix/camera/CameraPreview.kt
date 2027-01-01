@@ -12,8 +12,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +50,22 @@ fun CameraPreview(
     var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
     var preview by remember { mutableStateOf<Preview?>(null) }
 
+    // DeviceRotationService でデバイス回転角を取得し、プレビュー角と ImageAnalysis 角を適用 (SPEC-mod-ui-06)
+    var targetRotation by remember { mutableIntStateOf(android.view.Surface.ROTATION_0) }
+    val rotationService = remember(context) {
+        DeviceRotationService(context) { rotation ->
+            // プレビュー角をデバイス回転角に合わせる
+            val newRotation = when {
+                Math.abs(rotation.pitch) > Math.abs(rotation.roll) ->
+                    if (rotation.pitch > 0f) android.view.Surface.ROTATION_180 else android.view.Surface.ROTATION_0
+                else ->
+                    if (rotation.roll > 0f) android.view.Surface.ROTATION_270 else android.view.Surface.ROTATION_90
+            }
+            targetRotation = newRotation
+            preview?.setTargetRotation(newRotation)
+        }
+    }
+
     fun bindCamera() {
         val previewView = previewViewRef ?: return
         val future = ProcessCameraProvider.getInstance(context)
@@ -64,7 +80,9 @@ fun CameraPreview(
         }
         val useCases = mutableListOf<androidx.camera.core.UseCase>(newPreview)
         if (onPoseFrame != null) {
-            val imageAnalysis = ImageAnalysis.Builder().build()
+            val imageAnalysis = ImageAnalysis.Builder()
+            .setTargetRotation(targetRotation)
+            .build()
             imageAnalysis.setAnalyzer(
                 java.util.concurrent.Executor { r -> r.run() },
                 MlKitPoseFrameAnalyzer { frame -> onPoseFrame(frame) },
@@ -77,6 +95,7 @@ fun CameraPreview(
         } catch (e: Exception) {
             // カメラ利用不可時はサイレントに失敗（UI はそのまま）
         }
+        rotationService.start()
         onCameraSwitched?.invoke(isFront)
     }
 
@@ -85,32 +104,7 @@ fun CameraPreview(
         bindCamera()
     }
 
-    // DeviceRotationService でデバイス回転角を取得し、プレビュー角を適用 (SPEC-mod-ui-06)
-    val rotationService = remember(context) {
-        DeviceRotationService(context) { rotation ->
-            // プレビュー角をデバイス回転角に合わせる
-            val targetRotation = when {
-                Math.abs(rotation.pitch) > Math.abs(rotation.roll) ->
-                    if (rotation.pitch > 0f) android.view.Surface.ROTATION_180 else android.view.Surface.ROTATION_0
-                else ->
-                    if (rotation.roll > 0f) android.view.Surface.ROTATION_270 else android.view.Surface.ROTATION_90
-            }
-            preview?.setTargetRotation(targetRotation)
-        }
-    }
-
-    // ライフサイクルに応じてカメラバインドを管理（再構成で繰り返さない）
-    DisposableEffect(context, lifecycleOwner, isFront) {
-        rotationService.start()
-        if (cameraProvider == null && previewViewRef != null) {
-            bindCamera()
-        }
-        onDispose {
-            rotationService.stop()
-            cameraProvider?.unbindAll()
-        }
-    }
-
+    // カメラバインドは previewViewRef が設定された時点で1回だけ行う
     AndroidView(
         factory = { context ->
             PreviewView(context).apply {
@@ -118,6 +112,8 @@ fun CameraPreview(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 )
+                // カメラ画像をビュー全体に引き伸ばして表示し、オーバーレイCanvasと座標系を整合
+                scaleType = PreviewView.ScaleType.FILL_CENTER
             }
         },
         modifier = modifier.fillMaxSize(),

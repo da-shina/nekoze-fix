@@ -58,24 +58,35 @@ class PostureOverlayGeometryTest {
     }
 
     @Test
-    fun testNormalizePoint_YFlipped_VisionUpwardToScreenDownward() {
-        // Vision 正規化座標 y 上向き → 画面ピクセル y 下向き。
-        // y=0（Vision 上端）は画面ピクセル下端（100）、y=100（Vision 下端）は画面ピクセル上端（0）
-        val pTop = PostureOverlayGeometry.normalizePoint(
-            x = 50.0f, y = 0.0f,
+    fun testNormalizePoint_RotateClockwise90Degree() {
+        // 90度時計回り回転ずれ補正：(x, y) → (y, 1-x)
+        // imageAR=1.0, viewAR=1.0 の場合 sx=sy=1.0
+        // x=0, y=0 → transposedX=0, transposedY=1 → pixel=(0, 100)
+        val p1 = PostureOverlayGeometry.normalizePoint(
+            x = 0.0f, y = 0.0f,
             imageAR = 1.0f, viewAR = 1.0f,
             sizeW = 100.0f, sizeH = 100.0f,
         )
-        assertEquals(50.0f, pTop.first, 1e-4f)
-        assertEquals(100.0f, pTop.second, 1e-4f)
+        assertEquals(0.0f, p1.first, 1e-4f)
+        assertEquals(100.0f, p1.second, 1e-4f)
 
-        val pBottom = PostureOverlayGeometry.normalizePoint(
-            x = 50.0f, y = 100.0f,
+        // x=100, y=100 → transposedX=1, transposedY=0 → pixel=(100, 0)
+        val p2 = PostureOverlayGeometry.normalizePoint(
+            x = 100.0f, y = 100.0f,
             imageAR = 1.0f, viewAR = 1.0f,
             sizeW = 100.0f, sizeH = 100.0f,
         )
-        assertEquals(50.0f, pBottom.first, 1e-4f)
-        assertEquals(0.0f, pBottom.second, 1e-4f)
+        assertEquals(100.0f, p2.first, 1e-4f)
+        assertEquals(0.0f, p2.second, 1e-4f)
+
+        // x=50, y=50 → transposedX=0.5, transposedY=0.5 → pixel=(50, 50)
+        val p3 = PostureOverlayGeometry.normalizePoint(
+            x = 50.0f, y = 50.0f,
+            imageAR = 1.0f, viewAR = 1.0f,
+            sizeW = 100.0f, sizeH = 100.0f,
+        )
+        assertEquals(50.0f, p3.first, 1e-4f)
+        assertEquals(50.0f, p3.second, 1e-4f)
     }
 
     @Test

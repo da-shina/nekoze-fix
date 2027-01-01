@@ -37,13 +37,15 @@ class MlKitPoseFrameAnalyzer(
         val inputImage = InputImage.fromMediaImage(mediaImage, rotationDegrees)
         val timestamp = SystemClock.elapsedRealtime()
 
+        // ML Kit のランドマーク座標は回転後の画像基準。90°回転時は幅と高さを入れ替える。
+        val swapped = rotationDegrees == 90 || rotationDegrees == 270
+        val effectiveWidth = (if (swapped) proxy.height else proxy.width).toFloat()
+        val effectiveHeight = (if (swapped) proxy.width else proxy.height).toFloat()
+        val imageAspectRatio = effectiveWidth / effectiveHeight
+
         detector.process(inputImage)
             .addOnSuccessListener { pose ->
                 val keypoints = pose.allPoseLandmarks.map { landmark ->
-                    // ML Kit のランドマーク座標は回転後の画像基準。90°回転時は幅と高さを入れ替える。
-                    val swapped = rotationDegrees == 90 || rotationDegrees == 270
-                    val effectiveWidth = (if (swapped) proxy.height else proxy.width).toFloat()
-                    val effectiveHeight = (if (swapped) proxy.width else proxy.height).toFloat()
                     Keypoint(
                         id = landmark.landmarkType,
                         x = (landmark.position.x / effectiveWidth * 100.0f).coerceIn(0f, 100f),
@@ -60,6 +62,7 @@ class MlKitPoseFrameAnalyzer(
                         } else {
                             DetectionPresence.DETECTED
                         },
+                        imageAspectRatio = imageAspectRatio,
                     ),
                 )
             }

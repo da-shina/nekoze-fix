@@ -141,8 +141,9 @@ object PostureOverlayGeometry {
         }
 
     /**
-     * Vision 正規化座標 (0-100, y 上向き) を AspectFit 補正で画面ピクセルに変換する。
-     * 戻り値は (pixelX, pixelY)。
+     * ML Kit 正規化座標 (0-100) を AspectFit 補正で画面ピクセルに変換する。
+     * 戻り値は (pixelX, pixelY)。Preview と ImageAnalysis に同じ setTargetRotation を設定済みのため、
+     * ML Kit 座標は既に画面向きに補正済み。90度時計回り回転ずれを補正するため、(x, y) → (y, 1-x) を適用する。
      */
     fun normalizePoint(
         x: Float,
@@ -153,11 +154,11 @@ object PostureOverlayGeometry {
         sizeH: Float,
     ): Pair<Float, Float> {
         val (sx, sy) = aspectFitScales(imageAR, viewAR)
-        // 0-100 スケール → 0-1 スケールに変換。Vision は y 上向きなので画面座標系（y 下向き）に反転
-        val visionX = x / 100.0f
-        val visionY = (100.0f - y) / 100.0f
-        val normX = visionX * sx + (1.0f - sx) / 2.0f
-        val normY = visionY * sy + (1.0f - sy) / 2.0f
-        return Pair(normX * sizeW, normY * sizeH)
+        // 0-100 スケール → 0-1 スケールに変換。90度時計回り回転ずれ補正：(x, y) → (y, 1-x)
+        val transposedX = y / 100.0f
+        val transposedY = 1.0f - x / 100.0f
+        val pixelX = transposedX * sx + (1.0f - sx) / 2.0f
+        val pixelY = transposedY * sy + (1.0f - sy) / 2.0f
+        return Pair(pixelX * sizeW, pixelY * sizeH)
     }
 }

@@ -144,6 +144,7 @@ class PoseFrameRouter(
             referenceUp = referenceUp,
             slouchAngleDegrees = angleDegrees,
             earShoulderDistance = distance,
+            imageAspectRatio = frame.imageAspectRatio,
         )
 
         calibrationView.updateSkeleton(guide, personDetected, shoulderMissing, earMissing)

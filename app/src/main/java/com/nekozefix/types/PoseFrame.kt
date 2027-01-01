@@ -7,7 +7,9 @@ package com.nekozefix.types
 data class PoseFrame(
     val timestamp: Long,
     val keypoints: List<Keypoint>,
-    val presence: DetectionPresence
+    val presence: DetectionPresence,
+    /** プレビュー画像のアスペクト比（AspectFit 補正用）。 */
+    val imageAspectRatio: Float = 4.0f / 3.0f
 ) {
     init {
         require(timestamp >= 0) {
