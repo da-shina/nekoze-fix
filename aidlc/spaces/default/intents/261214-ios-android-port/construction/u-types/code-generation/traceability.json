@@ -1,0 +1,20 @@
+{
+  "stage": "code-generation",
+  "unit": "u-types",
+  "upstream_ids": [],
+  "coverage": [],
+  "reverse": [
+    { "id": "BR1.1", "status": "OK", "target": "src/main/java/com/nekozefix/types/Keypoint.kt" },
+    { "id": "BR1.2", "status": "OK", "target": "src/main/java/com/nekozefix/types/Keypoint.kt" },
+    { "id": "BR1.3", "status": "OK", "target": "src/main/java/com/nekozefix/types/PoseFrame.kt" },
+    { "id": "BR1.4", "status": "OK", "target": "src/main/java/com/nekozefix/types/PoseFrame.kt" },
+    { "id": "BR1.5", "status": "OK", "target": "src/main/java/com/nekozefix/types/CalibrationProgress.kt" },
+    { "id": "BR1.6", "status": "OK", "target": "src/main/java/com/nekozefix/types/SessionPhase.kt" },
+    { "id": "BR1.7", "status": "OK", "target": "src/main/java/com/nekozefix/types/SessionPhase.kt" },
+    { "id": "BR1.8", "status": "OK", "target": "src/main/java/com/nekozefix/types/SessionSnapshot.kt" },
+    { "id": "BR1.9", "status": "OK", "target": "src/main/java/com/nekozefix/types/ReferenceVector.kt" },
+    { "id": "BR1.10", "status": "OK", "target": "src/main/java/com/nekozefix/types/CameraAuthorization.kt" },
+    { "id": "BR1.11", "status": "OK", "target": "src/main/java/com/nekozefix/types/MotionUpdateFrequency.kt" },
+    { "id": "BR1.12", "status": "OK", "target": "src/main/java/com/nekozefix/types/PoseFrame.kt" }
+  ]
+}
