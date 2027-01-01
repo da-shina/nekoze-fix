@@ -233,40 +233,43 @@ def validate(components):
     # Rule 9: dependency direction UI → Session → Services → Domain → Types
     layer_order = {"UI": 0, "Session": 1, "Services": 2, "Domain": 3, "Types": 4}
 
+    # コンポーネント名 → レイヤー名のマッピング。
+    # データソース: aidlc/spaces/default/codekb/NekozeFix-spec/component-inventory.md の5レイヤー定義。
+    # Primitive Obsession（ifカスケードによるハードコード）を排除し、
+    # コンポーネント追加・変更時は辞書を更新するだけで済むデータ駆動構造にする。
+    COMPONENT_LAYER_MAP = {
+        # Types (基礎型・プロトコル)
+        "PostureTypes": "Types",
+        # Domain (ドメインロジック)
+        "PostureAnalyzer": "Domain",
+        "CalibrationLogic": "Domain",
+        "TimedConditionGate": "Domain",
+        # Services (外部リソース・デバイス連携)
+        "CameraSessionManager": "Services",
+        "PoseDetector": "Services",
+        "MotionService": "Services",
+        "DeviceRotationService": "Services",
+        "AlertPlayer": "Services",
+        # Session (セッション・設定管理)
+        "PostureSessionManager": "Session",
+        "DimPowerPolicy": "Session",
+        "FrameThrottle": "Session",
+        "MainHopGate": "Session",
+        "ProlongedAbsenceTracker": "Session",
+        "SettingsStore": "Session",
+        # UI (ユーザーインターフェース)
+        "NekozeFixApp": "UI",
+        "RootView": "UI",
+        "SplashView": "UI",
+        "PermissionView": "UI",
+        "CalibrationView": "UI",
+        "MonitorView": "UI",
+        "CameraPreviewView": "UI",
+        "PostureOverlayView": "UI",
+    }
+
     def layer_of(name):
-        if name in ("PostureTypes",):
-            return "Types"
-        if name in ("PostureAnalyzer", "CalibrationLogic", "TimedConditionGate"):
-            return "Domain"
-        if name in (
-            "CameraSessionManager",
-            "PoseDetector",
-            "MotionService",
-            "DeviceRotationService",
-            "AlertPlayer",
-        ):
-            return "Services"
-        if name in (
-            "PostureSessionManager",
-            "DimPowerPolicy",
-            "FrameThrottle",
-            "MainHopGate",
-            "ProlongedAbsenceTracker",
-            "SettingsStore",
-        ):
-            return "Session"
-        if name in (
-            "NekozeFixApp",
-            "RootView",
-            "SplashView",
-            "PermissionView",
-            "CalibrationView",
-            "MonitorView",
-            "CameraPreviewView",
-            "PostureOverlayView",
-        ):
-            return "UI"
-        return None
+        return COMPONENT_LAYER_MAP.get(name)
 
     for c in components:
         layer = layer_of(c["name"])
